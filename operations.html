@@ -41,6 +41,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1p
 <button type="button" role="tab" aria-selected="false" aria-controls="releases" id="tab-releases" data-tab="releases">Release checks</button>
 <button type="button" role="tab" aria-selected="false" aria-controls="artists" id="tab-artists" data-tab="artists">Artist roster</button>
 <button type="button" role="tab" aria-selected="false" aria-controls="social" id="tab-social" data-tab="social">Social drafts</button>
+<button type="button" role="tab" aria-selected="false" aria-controls="outreach" id="tab-outreach" data-tab="outreach">Promo tracker</button>
 <button type="button" role="tab" aria-selected="false" aria-controls="integrations" id="tab-integrations" data-tab="integrations">Integrations</button>
 <button type="button" role="tab" aria-selected="false" aria-controls="backups" id="tab-backups" data-tab="backups">Backup</button>
 </nav>
@@ -107,6 +108,18 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1p
 <article class="card"><h2>Device-local workspace backup</h2><p>Export your release checklist and draft captions as JSON. Import a backup created by this page to restore drafts on this device. This is <strong>not</strong> an Airtable, Beevi or distributor sync.</p><div class="button-row"><button class="btn" id="download-backup" type="button">Download backup JSON</button><label class="btn secondary" for="import-backup" style="cursor:pointer">Import backup JSON<input class="hide" type="file" id="import-backup" accept="application/json,.json"></label><button class="btn danger" type="button" id="clear-data">Clear local drafts</button></div><p class="hint">Imported data is validated and replaces this device's local drafts after a confirmation prompt. Keep backups private; captions may be confidential.</p></article>
 </section>
 <p id="live-message" class="output" role="status" aria-live="polite"></p>
+<section class="view" id="outreach" role="tabpanel" aria-labelledby="tab-outreach" hidden>
+<div class="notice">Local outreach planner only. No contact discovery, email sending, playlist submissions or Mailchimp sync. Enter outlet or organisation names, not private contact details. Use authorised submission channels and respect opt-outs.</div>
+<div class="grid two"><article class="card"><h2>Plan promotional outreach</h2><form id="outreach-form">
+<label for="outreach-release">Artist / release<input id="outreach-release" required maxlength="120"></label>
+<label for="outreach-channel">Channel<select id="outreach-channel"><option>DJ promo</option><option>Radio submission</option><option>Playlist pitching</option><option>DJ chart</option><option>Label newsletter</option></select></label>
+<label for="outreach-outlet">Outlet / organisation<input id="outreach-outlet" required maxlength="120" placeholder="Station, playlist or DJ name"></label>
+<label for="outreach-due">Next action date<input id="outreach-due" type="date"></label>
+<label class="check"><input type="checkbox" id="outreach-permission"> Authorised submission route or permission checked</label>
+<button class="btn" type="submit">Add to local tracker</button></form><p id="outreach-message" class="output" role="status"></p></article>
+<article class="card"><h2>Outreach queue</h2><div class="row"><p id="outreach-summary" aria-live="polite"></p><button type="button" class="btn secondary" id="outreach-export">Export tracker JSON</button></div>
+<label for="outreach-filter">Filter<select id="outreach-filter"><option value="all">All records</option><option value="Planned">Planned</option><option value="Ready for review">Ready for review</option><option value="Submitted manually">Submitted manually</option><option value="Response received">Response received</option><option value="Closed">Closed</option><option value="due">Due or overdue</option></select></label>
+<div id="outreach-list"></div><p class="mini">Status changes are manual records, not evidence of external delivery. This tracker uses separate browser storage and export; it is not included in the older operations backup. Export before clearing browser data.</p></article></div></section>
 </main>
 <footer class="footer">Lukulu HQ V41 · Black & Gold · All third-party actions require separate authentication and approval. <a href="./index.html">Back to main HQ</a>.</footer>
 </div>
@@ -162,6 +175,48 @@ draft={schemaVersion:1,status:"draft-not-sent",brand:"Lukulu Recordings",purpose
 previewText.textContent="Subject: "+draft.subject+"\nAudience: "+draft.audience+"\n\n"+draft.body+(link?"\n\n"+link:"")+"\n\nConsent review: "+(draft.audienceConsentReviewed?"Marked reviewed; verify subscribers before sending.":"Pending");
 preview.hidden=false;download.disabled=false;output.textContent="Draft prepared locally. No email sent.";});
 download.addEventListener("click",function(){if(!draft)return;var url=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:"application/json"}));var a=document.createElement("a");a.href=url;a.download="lukulu-campaign-draft.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);output.textContent="Local draft export requested. Check downloads.";});
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var key="lukulu-hq-v42-outreach", records=[], statuses=["Planned","Ready for review","Submitted manually","Response received","Closed"], channels=["DJ promo","Radio submission","Playlist pitching","DJ chart","Label newsletter"];
+function el(id){return document.getElementById(id);}
+function msg(t){el("outreach-message").textContent=t;}
+function val(id){return el(id).value.trim();}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function due(r){return r.status!=="Closed"&&r.due!==""&&r.due<=today();}
+function persist(next){try{localStorage.setItem(key,JSON.stringify(next));records=next;return true;}catch(e){msg("Could not save changes to browser storage. Export existing records before clearing storage.");return false;}}
+try{var raw=localStorage.getItem(key);if(raw){var parsed=JSON.parse(raw);if(!Array.isArray(parsed)||parsed.length>250||parsed.some(function(r){return !r||typeof r.id!=="string"||typeof r.release!=="string"||typeof r.outlet!=="string"||!channels.includes(r.channel)||!statuses.includes(r.status)||typeof r.permission!=="boolean"||typeof r.due!=="string"||(r.due&&!/^\d{4}-\d{2}-\d{2}$/.test(r.due));}))throw Error("Invalid records");records=parsed;}}catch(e){msg("Saved tracker could not be read. Export is unavailable until valid records are added.");}
+function node(tag,text){var n=document.createElement(tag);n.textContent=text;return n;}
+function render(){
+var list=el("outreach-list"), filter=val("outreach-filter");list.replaceChildren();
+el("outreach-summary").textContent=records.length+" tracked · "+records.filter(due).length+" due / overdue";
+var visible=records.filter(function(r){return filter==="all"|| (filter==="due"?due(r):r.status===filter);});
+if(!visible.length)list.appendChild(node("p","No records in this view."));
+visible.forEach(function(r){
+var item=document.createElement("div");item.className="item";
+item.appendChild(node("strong",r.release+" — "+r.outlet));
+item.appendChild(node("p",r.channel+" · "+(r.due||"No follow-up date")+(due(r)?" · Due":"")+" · "+(r.permission?"Route reviewed":"Route not reviewed")));
+var label=node("label","Manual status");var select=document.createElement("select");
+statuses.forEach(function(status){var o=node("option",status);o.value=status;select.appendChild(o);});select.value=r.status;
+select.addEventListener("change",function(){var target=select.value;if(["Ready for review","Submitted manually"].includes(target)&&!r.permission){msg("Review the authorised route before marking ready or submitted. Use the route-reviewed button first.");select.value=r.status;return;}if(persist(records.map(function(x){return x.id===r.id?Object.assign({},x,{status:target}):x;}))){msg("Local status updated. No external action was performed.");render();}else select.value=r.status;});
+label.appendChild(select);item.appendChild(label);
+var actions=document.createElement("div");actions.className="actions";
+var route=node("button",r.permission?"Mark route unreviewed":"Mark route reviewed");route.type="button";route.className="btn secondary";route.addEventListener("click",function(){if(persist(records.map(function(x){return x.id===r.id?Object.assign({},x,{permission:!r.permission}):x;}))){msg("Route review recorded locally.");render();}});
+var remove=node("button","Remove local record");remove.type="button";remove.className="btn danger";remove.addEventListener("click",function(){if(confirm("Remove this outreach record from this device?")&&persist(records.filter(function(x){return x.id!==r.id;}))){msg("Local record removed.");render();}});
+actions.append(route,remove);item.appendChild(actions);list.appendChild(item);
+});}
+el("outreach-form").addEventListener("submit",function(e){e.preventDefault();var release=val("outreach-release"), outlet=val("outreach-outlet"),channel=val("outreach-channel"),date=val("outreach-due");
+if(!release||!outlet||!channels.includes(channel)){msg("Enter the release and outlet.");return;}
+if(records.length>=250){msg("Tracker limit reached. Export and remove completed records first.");return;}
+if(records.some(function(r){return r.release.toLowerCase()===release.toLowerCase()&&r.outlet.toLowerCase()===outlet.toLowerCase()&&r.channel===channel;})){msg("This release, outlet and channel already exist.");return;}
+var id=globalThis.crypto&&typeof crypto.randomUUID==="function"?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);
+if(persist(records.concat([{id:id,release:release,outlet:outlet,channel:channel,due:date,permission:el("outreach-permission").checked,status:"Planned"}]))){e.target.reset();el("outreach-filter").value="all";msg("Saved locally. Nothing submitted.");render();}
+});
+el("outreach-filter").addEventListener("change",render);
+el("outreach-export").addEventListener("click",function(){var url=URL.createObjectURL(new Blob([JSON.stringify({schemaVersion:1,brand:"Lukulu Recordings",records:records},null,2)],{type:"application/json"}));var a=document.createElement("a");a.href=url;a.download="lukulu-outreach-tracker.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);msg("Export requested. Check your downloads.");});
+render();
 })();
 </script>
 </body>
