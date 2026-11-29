@@ -80,6 +80,21 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1p
 <p>Start with the system you already use. Sign in to CRM Connector, select the account and review access permissions. Approve proposed record changes before applying them. Keep marketing messages, payment records and external actions subject to provider approval.</p>
 <div class="links"><a class="link" href="https://platform.crm-connector.com/ai-access/setup?utm_source=openai-mcp&amp;utm_medium=mcp&amp;utm_campaign=get_ai_agent_options" target="_blank" rel="noopener noreferrer">Set up AI agent (external)</a><a class="link" href="https://crm-connector.com/platform/ai-access?utm_source=openai-mcp&amp;utm_medium=mcp&amp;utm_campaign=get_ai_agent_options" target="_blank" rel="noopener noreferrer">AI agent information</a></div>
 <p class="mini">No CRM records, credentials or customer information are collected by this static page. This page launches the provider setup; it does not run or monitor CRM automation. Verify live connection state in CRM Connector.</p></article>
+<article class="card" id="campaign-preparation"><h3>Mailchimp campaign preparation <span class="status">Offline draft</span></h3>
+<p>Prepare a release or promotional campaign now. Mailchimp authentication is deferred; the last connection attempt returned HTTP 401. No contact lists are collected, imported or emailed by this page.</p>
+<form id="campaign-prep-form">
+<label for="campaign-purpose">Campaign type<select id="campaign-purpose"><option>New release</option><option>DJ promo</option><option>Radio promo</option><option>Playlist pitching</option><option>Label newsletter</option></select></label>
+<label for="campaign-title">Release / campaign name<input id="campaign-title" maxlength="120" required placeholder="Artist — Track title"></label>
+<label for="campaign-audience">Intended audience<select id="campaign-audience"><option>Opted-in DJs</option><option>Opted-in radio compilers</option><option>Opted-in playlist curators</option><option>Opted-in fans</option><option>Opted-in industry contacts</option></select></label>
+<label for="campaign-subject">Email subject<input id="campaign-subject" maxlength="140" required></label>
+<label for="campaign-body">Message<textarea id="campaign-body" maxlength="5000" required></textarea></label>
+<label for="campaign-link">Public release or promo link (optional)<input id="campaign-link" type="url" maxlength="500" placeholder="https://"></label>
+<label class="check"><input id="campaign-consent" type="checkbox"> I have reviewed the intended audience for consent and relevance. This does not verify individual subscribers.</label>
+<div class="button-row"><button class="btn" type="submit">Prepare draft</button><button class="btn secondary" id="campaign-download" type="button" disabled>Export draft JSON</button></div>
+</form>
+<div id="campaign-preview" class="item" hidden><strong>Draft preview</strong><div id="campaign-preview-text" class="content"></div></div>
+<p id="campaign-message" role="status" class="output"></p>
+<p class="mini">Export creates a local planning file, not a Mailchimp import or a sent campaign. Drafts are not retained after reload unless exported. Before sending, authenticate Mailchimp, verify subscribers and sender details, and approve the final campaign in the provider.</p></article>
 <article class="card"><h3>Airtable Label Office <span class="status good">Confirmed</span></h3><p>9 published interface pages as of last review. Source of record for roster, rights, import review and social campaign tracking.</p><a href="https://airtable.com/appR1QE70amevvq5y" target="_blank" rel="noopener noreferrer">Open Airtable</a></article>
 <article class="card"><h3>Beevi <span class="status good">TikTok connected</span></h3><p>Lukulu Recordings workspace: DJ Nastor TikTok was connected. No content was published by this workspace in the last check.</p><a href="https://beevi.ai/workspace/9866b9ec-7d53-4fbf-952f-8be536f439d1/integrations/social" target="_blank" rel="noopener noreferrer">Open Beevi connection settings</a></article>
 <article class="card"><h3>Metricool <span class="status good">Profile verified</span></h3><p>DJ Nastor TikTok brand was visible in Metricool; keep artist and label identities distinct. This page does not provide a live Metricool sync.</p><a href="https://metricool.com" target="_blank" rel="noopener noreferrer">Open Metricool</a></article>
@@ -129,6 +144,24 @@ $("download-backup").addEventListener("click",function(){var payload=JSON.string
 $("import-backup").addEventListener("change",function(e){var file=e.target.files&&e.target.files[0];if(!file)return;if(file.size>500000){say("Backup too large (500 KB maximum).");e.target.value="";return;}file.text().then(function(text){var next=validate(JSON.parse(text));if(!confirm("Replace local drafts and checklist with this backup?"))return;state=next;save();renderChecks();renderDrafts();say("Local backup imported. Nothing synced externally.");}).catch(function(){say("Invalid backup file. No data was changed.");}).finally(function(){e.target.value=""});});
 $("clear-data").addEventListener("click",function(){if(!confirm("Permanently clear all local drafts and checklist progress on this device?"))return;state={version:1,releaseTitle:"",checks:Array(8).fill(false),drafts:[]};save();renderChecks();renderDrafts();say("Local drafts and checks cleared.");});
 renderChecks();renderDrafts();
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var form=document.getElementById("campaign-prep-form"), output=document.getElementById("campaign-message"), preview=document.getElementById("campaign-preview"), previewText=document.getElementById("campaign-preview-text"), download=document.getElementById("campaign-download"), draft=null;
+function value(id){return document.getElementById(id).value.trim();}
+function invalidate(){draft=null;download.disabled=true;preview.hidden=true;output.textContent="";}
+form.addEventListener("input",invalidate);
+form.addEventListener("change",invalidate);
+form.addEventListener("submit",function(e){e.preventDefault();invalidate();
+var title=value("campaign-title"), subject=value("campaign-subject"), body=value("campaign-body"), link=value("campaign-link");
+if(!title||!subject||!body){output.textContent="Enter a campaign name, subject and message.";return;}
+if(link){try{var parsed=new URL(link);if(parsed.protocol!=="https:"&&parsed.protocol!=="http:")throw Error("Unsupported URL");}catch(err){output.textContent="Enter a valid HTTP or HTTPS promo link.";return;}}
+draft={schemaVersion:1,status:"draft-not-sent",brand:"Lukulu Recordings",purpose:value("campaign-purpose"),title:title,audience:value("campaign-audience"),subject:subject,body:body,promoLink:link,audienceConsentReviewed:document.getElementById("campaign-consent").checked,createdAt:new Date().toISOString()};
+previewText.textContent="Subject: "+draft.subject+"\nAudience: "+draft.audience+"\n\n"+draft.body+(link?"\n\n"+link:"")+"\n\nConsent review: "+(draft.audienceConsentReviewed?"Marked reviewed; verify subscribers before sending.":"Pending");
+preview.hidden=false;download.disabled=false;output.textContent="Draft prepared locally. No email sent.";});
+download.addEventListener("click",function(){if(!draft)return;var url=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:"application/json"}));var a=document.createElement("a");a.href=url;a.download="lukulu-campaign-draft.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);output.textContent="Local draft export requested. Check downloads.";});
 })();
 </script>
 </body>
