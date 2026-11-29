@@ -41,6 +41,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1p
 <button type="button" role="tab" aria-selected="false" aria-controls="releases" id="tab-releases" data-tab="releases">Release checks</button>
 <button type="button" role="tab" aria-selected="false" aria-controls="artists" id="tab-artists" data-tab="artists">Artist roster</button>
 <button type="button" role="tab" aria-selected="false" aria-controls="social" id="tab-social" data-tab="social">Social drafts</button>
+<button type="button" role="tab" aria-selected="false" aria-controls="outreach" id="tab-outreach" data-tab="outreach">Promo tracker</button>
 <button type="button" role="tab" aria-selected="false" aria-controls="integrations" id="tab-integrations" data-tab="integrations">Integrations</button>
 <button type="button" role="tab" aria-selected="false" aria-controls="backups" id="tab-backups" data-tab="backups">Backup</button>
 </nav>
@@ -73,6 +74,30 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1p
 </section>
 <section class="view" id="integrations" role="tabpanel" aria-labelledby="tab-integrations" hidden>
 <div class="grid two">
+<article class="card" id="crm-agent-centre"><h3>AI Agents by CRM Connector <span class="status">Setup required</span></h3>
+<p>Connect an approved business system to manage client enquiries, studio bookings, follow-up tasks, sales and accounting records from ChatGPT. Account check: 29 November 2026 — no configured AI agent was returned. This is a dated setup reference, not a live status.</p>
+<h4>Choose your business workspace</h4>
+<ul><li><strong>Google Sheets:</strong> operational trackers and spreadsheets.</li><li><strong>HubSpot or Zoho CRM:</strong> contacts, leads and sales follow-ups.</li><li><strong>QuickBooks or Xero:</strong> invoice and accounting workflows.</li><li><strong>Mailchimp:</strong> approved marketing workflows.</li></ul>
+<p>Start with the system you already use. Sign in to CRM Connector, select the account and review access permissions. Approve proposed record changes before applying them. Keep marketing messages, payment records and external actions subject to provider approval.</p>
+<div class="links"><a class="link" href="https://platform.crm-connector.com/ai-access/setup?utm_source=openai-mcp&amp;utm_medium=mcp&amp;utm_campaign=get_ai_agent_options" target="_blank" rel="noopener noreferrer">Set up AI agent (external)</a><a class="link" href="https://crm-connector.com/platform/ai-access?utm_source=openai-mcp&amp;utm_medium=mcp&amp;utm_campaign=get_ai_agent_options" target="_blank" rel="noopener noreferrer">AI agent information</a></div>
+<p class="mini">No CRM records, credentials or customer information are collected by this static page. This page launches the provider setup; it does not run or monitor CRM automation. Verify live connection state in CRM Connector.</p></article>
+<article class="card" id="spotify-workspace"><h3>Spotify playlist review <span class="status">Manual connection</span></h3><p>Keep playlist research and label playlist maintenance separate from external pitching. Open the Spotify app for authorised edits; this page does not call Spotify APIs or alter playlists.</p><form id="spotify-link-form"><label for="spotify-link-input">Spotify playlist URL<input id="spotify-link-input" type="url" required maxlength="1000" placeholder="https://open.spotify.com/playlist/…"></label><div class="button-row"><button type="submit" class="btn">Save local shortcut</button><button type="button" id="spotify-clear" class="btn secondary">Clear shortcut</button></div></form><p id="spotify-link-message" role="status" class="output"></p><a id="spotify-open" class="link" target="_blank" rel="noopener noreferrer" hidden style="display:none">Open saved playlist in Spotify</a><p class="mini">Saved on this device only. No credentials, account IDs or private playlist links are embedded in the public source. Confirm editorial fit and authorised contact route before pitching.</p></article>
+<article class="card" id="desktop-task-workspace"><h3>Development &amp; task workspace <span class="status">External access required</span></h3><p>Open ClickUp to manage the HQ development queue. Use the authorised remote desktop and terminal companions to test the application before deployment.</p><div class="links"><a class="link" href="https://app.clickup.com/" target="_blank" rel="noopener noreferrer">Open ClickUp</a><a class="link" href="https://mcp.desktopcommander.app/" target="_blank" rel="noopener noreferrer">Desktop Commander</a><a class="link" href="https://mcp.terminalcommands.fr/" target="_blank" rel="noopener noreferrer">Terminal Commands</a><a class="link" href="https://github.com/DjNastor/Lukulu-office/pull/14" target="_blank" rel="noopener noreferrer">Review V42 changes</a></div><p class="mini">These shortcuts are not a live connection, task synchronisation or remote execution permission. Connect devices in the provider and approve commands there.</p></article>
+<article class="card" id="campaign-preparation"><h3>Mailchimp campaign preparation <span class="status">Offline draft</span></h3>
+<p>Prepare a release or promotional campaign now. Mailchimp authentication is deferred; the last connection attempt returned HTTP 401. No contact lists are collected, imported or emailed by this page.</p>
+<form id="campaign-prep-form">
+<label for="campaign-purpose">Campaign type<select id="campaign-purpose"><option>New release</option><option>DJ promo</option><option>Radio promo</option><option>Playlist pitching</option><option>Label newsletter</option></select></label>
+<label for="campaign-title">Release / campaign name<input id="campaign-title" maxlength="120" required placeholder="Artist — Track title"></label>
+<label for="campaign-audience">Intended audience<select id="campaign-audience"><option>Opted-in DJs</option><option>Opted-in radio compilers</option><option>Opted-in playlist curators</option><option>Opted-in fans</option><option>Opted-in industry contacts</option></select></label>
+<label for="campaign-subject">Email subject<input id="campaign-subject" maxlength="140" required></label>
+<label for="campaign-body">Message<textarea id="campaign-body" maxlength="5000" required></textarea></label>
+<label for="campaign-link">Public release or promo link (optional)<input id="campaign-link" type="url" maxlength="500" placeholder="https://"></label>
+<label class="check"><input id="campaign-consent" type="checkbox"> I have reviewed the intended audience for consent and relevance. This does not verify individual subscribers.</label>
+<div class="button-row"><button class="btn" type="submit">Prepare draft</button><button class="btn secondary" id="campaign-download" type="button" disabled>Export draft JSON</button></div>
+</form>
+<div id="campaign-preview" class="item" hidden><strong>Draft preview</strong><div id="campaign-preview-text" class="content"></div></div>
+<p id="campaign-message" role="status" class="output"></p>
+<p class="mini">Export creates a local planning file, not a Mailchimp import or a sent campaign. Drafts are not retained after reload unless exported. Before sending, authenticate Mailchimp, verify subscribers and sender details, and approve the final campaign in the provider.</p></article>
 <article class="card"><h3>Airtable Label Office <span class="status good">Confirmed</span></h3><p>9 published interface pages as of last review. Source of record for roster, rights, import review and social campaign tracking.</p><a href="https://airtable.com/appR1QE70amevvq5y" target="_blank" rel="noopener noreferrer">Open Airtable</a></article>
 <article class="card"><h3>Beevi <span class="status good">TikTok connected</span></h3><p>Lukulu Recordings workspace: DJ Nastor TikTok was connected. No content was published by this workspace in the last check.</p><a href="https://beevi.ai/workspace/9866b9ec-7d53-4fbf-952f-8be536f439d1/integrations/social" target="_blank" rel="noopener noreferrer">Open Beevi connection settings</a></article>
 <article class="card"><h3>Metricool <span class="status good">Profile verified</span></h3><p>DJ Nastor TikTok brand was visible in Metricool; keep artist and label identities distinct. This page does not provide a live Metricool sync.</p><a href="https://metricool.com" target="_blank" rel="noopener noreferrer">Open Metricool</a></article>
@@ -85,6 +110,18 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1p
 <article class="card"><h2>Device-local workspace backup</h2><p>Export your release checklist and draft captions as JSON. Import a backup created by this page to restore drafts on this device. This is <strong>not</strong> an Airtable, Beevi or distributor sync.</p><div class="button-row"><button class="btn" id="download-backup" type="button">Download backup JSON</button><label class="btn secondary" for="import-backup" style="cursor:pointer">Import backup JSON<input class="hide" type="file" id="import-backup" accept="application/json,.json"></label><button class="btn danger" type="button" id="clear-data">Clear local drafts</button></div><p class="hint">Imported data is validated and replaces this device's local drafts after a confirmation prompt. Keep backups private; captions may be confidential.</p></article>
 </section>
 <p id="live-message" class="output" role="status" aria-live="polite"></p>
+<section class="view" id="outreach" role="tabpanel" aria-labelledby="tab-outreach" hidden>
+<div class="notice">Local outreach planner only. No contact discovery, email sending, playlist submissions or Mailchimp sync. Enter outlet or organisation names, not private contact details. Use authorised submission channels and respect opt-outs.</div>
+<div class="grid two"><article class="card"><h2>Plan promotional outreach</h2><form id="outreach-form">
+<label for="outreach-release">Artist / release<input id="outreach-release" required maxlength="120"></label>
+<label for="outreach-channel">Channel<select id="outreach-channel"><option>DJ promo</option><option>Radio submission</option><option>Playlist pitching</option><option>DJ chart</option><option>Label newsletter</option></select></label>
+<label for="outreach-outlet">Outlet / organisation<input id="outreach-outlet" required maxlength="120" placeholder="Station, playlist or DJ name"></label>
+<label for="outreach-due">Next action date<input id="outreach-due" type="date"></label>
+<label class="check"><input type="checkbox" id="outreach-permission"> Authorised submission route or permission checked</label>
+<button class="btn" type="submit">Add to local tracker</button></form><p id="outreach-message" class="output" role="status"></p></article>
+<article class="card"><h2>Outreach queue</h2><div class="row"><p id="outreach-summary" aria-live="polite"></p><button type="button" class="btn secondary" id="outreach-export">Export tracker JSON</button></div>
+<label for="outreach-filter">Filter<select id="outreach-filter"><option value="all">All records</option><option value="Planned">Planned</option><option value="Ready for review">Ready for review</option><option value="Submitted manually">Submitted manually</option><option value="Response received">Response received</option><option value="Closed">Closed</option><option value="due">Due or overdue</option></select></label>
+<div id="outreach-list"></div><p class="mini">Status changes are manual records, not evidence of external delivery. This tracker uses separate browser storage and export; it is not included in the older operations backup. Export before clearing browser data.</p></article></div></section>
 </main>
 <footer class="footer">Lukulu HQ V41 · Black & Gold · All third-party actions require separate authentication and approval. <a href="./index.html">Back to main HQ</a>.</footer>
 </div>
@@ -122,6 +159,77 @@ $("download-backup").addEventListener("click",function(){var payload=JSON.string
 $("import-backup").addEventListener("change",function(e){var file=e.target.files&&e.target.files[0];if(!file)return;if(file.size>500000){say("Backup too large (500 KB maximum).");e.target.value="";return;}file.text().then(function(text){var next=validate(JSON.parse(text));if(!confirm("Replace local drafts and checklist with this backup?"))return;state=next;save();renderChecks();renderDrafts();say("Local backup imported. Nothing synced externally.");}).catch(function(){say("Invalid backup file. No data was changed.");}).finally(function(){e.target.value=""});});
 $("clear-data").addEventListener("click",function(){if(!confirm("Permanently clear all local drafts and checklist progress on this device?"))return;state={version:1,releaseTitle:"",checks:Array(8).fill(false),drafts:[]};save();renderChecks();renderDrafts();say("Local drafts and checks cleared.");});
 renderChecks();renderDrafts();
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var form=document.getElementById("campaign-prep-form"), output=document.getElementById("campaign-message"), preview=document.getElementById("campaign-preview"), previewText=document.getElementById("campaign-preview-text"), download=document.getElementById("campaign-download"), draft=null;
+function value(id){return document.getElementById(id).value.trim();}
+function invalidate(){draft=null;download.disabled=true;preview.hidden=true;output.textContent="";}
+form.addEventListener("input",invalidate);
+form.addEventListener("change",invalidate);
+form.addEventListener("submit",function(e){e.preventDefault();invalidate();
+var title=value("campaign-title"), subject=value("campaign-subject"), body=value("campaign-body"), link=value("campaign-link");
+if(!title||!subject||!body){output.textContent="Enter a campaign name, subject and message.";return;}
+if(link){try{var parsed=new URL(link);if(parsed.protocol!=="https:"&&parsed.protocol!=="http:")throw Error("Unsupported URL");}catch(err){output.textContent="Enter a valid HTTP or HTTPS promo link.";return;}}
+draft={schemaVersion:1,status:"draft-not-sent",brand:"Lukulu Recordings",purpose:value("campaign-purpose"),title:title,audience:value("campaign-audience"),subject:subject,body:body,promoLink:link,audienceConsentReviewed:document.getElementById("campaign-consent").checked,createdAt:new Date().toISOString()};
+previewText.textContent="Subject: "+draft.subject+"\nAudience: "+draft.audience+"\n\n"+draft.body+(link?"\n\n"+link:"")+"\n\nConsent review: "+(draft.audienceConsentReviewed?"Marked reviewed; verify subscribers before sending.":"Pending");
+preview.hidden=false;download.disabled=false;output.textContent="Draft prepared locally. No email sent.";});
+download.addEventListener("click",function(){if(!draft)return;var url=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:"application/json"}));var a=document.createElement("a");a.href=url;a.download="lukulu-campaign-draft.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);output.textContent="Local draft export requested. Check downloads.";});
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var key="lukulu-hq-v42-outreach", records=[], statuses=["Planned","Ready for review","Submitted manually","Response received","Closed"], channels=["DJ promo","Radio submission","Playlist pitching","DJ chart","Label newsletter"];
+function el(id){return document.getElementById(id);}
+function msg(t){el("outreach-message").textContent=t;}
+function val(id){return el(id).value.trim();}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function due(r){return r.status!=="Closed"&&r.due!==""&&r.due<=today();}
+function persist(next){try{localStorage.setItem(key,JSON.stringify(next));records=next;return true;}catch(e){msg("Could not save changes to browser storage. Export existing records before clearing storage.");return false;}}
+try{var raw=localStorage.getItem(key);if(raw){var parsed=JSON.parse(raw);if(!Array.isArray(parsed)||parsed.length>250||parsed.some(function(r){return !r||typeof r.id!=="string"||typeof r.release!=="string"||typeof r.outlet!=="string"||!channels.includes(r.channel)||!statuses.includes(r.status)||typeof r.permission!=="boolean"||typeof r.due!=="string"||(r.due&&!/^\d{4}-\d{2}-\d{2}$/.test(r.due));}))throw Error("Invalid records");records=parsed;}}catch(e){msg("Saved tracker could not be read. Export is unavailable until valid records are added.");}
+function node(tag,text){var n=document.createElement(tag);n.textContent=text;return n;}
+function render(){
+var list=el("outreach-list"), filter=val("outreach-filter");list.replaceChildren();
+el("outreach-summary").textContent=records.length+" tracked · "+records.filter(due).length+" due / overdue";
+var visible=records.filter(function(r){return filter==="all"|| (filter==="due"?due(r):r.status===filter);});
+if(!visible.length)list.appendChild(node("p","No records in this view."));
+visible.forEach(function(r){
+var item=document.createElement("div");item.className="item";
+item.appendChild(node("strong",r.release+" — "+r.outlet));
+item.appendChild(node("p",r.channel+" · "+(r.due||"No follow-up date")+(due(r)?" · Due":"")+" · "+(r.permission?"Route reviewed":"Route not reviewed")));
+var label=node("label","Manual status");var select=document.createElement("select");
+statuses.forEach(function(status){var o=node("option",status);o.value=status;select.appendChild(o);});select.value=r.status;
+select.addEventListener("change",function(){var target=select.value;if(["Ready for review","Submitted manually"].includes(target)&&!r.permission){msg("Review the authorised route before marking ready or submitted. Use the route-reviewed button first.");select.value=r.status;return;}if(persist(records.map(function(x){return x.id===r.id?Object.assign({},x,{status:target}):x;}))){msg("Local status updated. No external action was performed.");render();}else select.value=r.status;});
+label.appendChild(select);item.appendChild(label);
+var actions=document.createElement("div");actions.className="actions";
+var route=node("button",r.permission?"Mark route unreviewed":"Mark route reviewed");route.type="button";route.className="btn secondary";route.addEventListener("click",function(){if(persist(records.map(function(x){return x.id===r.id?Object.assign({},x,{permission:!r.permission}):x;}))){msg("Route review recorded locally.");render();}});
+var remove=node("button","Remove local record");remove.type="button";remove.className="btn danger";remove.addEventListener("click",function(){if(confirm("Remove this outreach record from this device?")&&persist(records.filter(function(x){return x.id!==r.id;}))){msg("Local record removed.");render();}});
+actions.append(route,remove);item.appendChild(actions);list.appendChild(item);
+});}
+el("outreach-form").addEventListener("submit",function(e){e.preventDefault();var release=val("outreach-release"), outlet=val("outreach-outlet"),channel=val("outreach-channel"),date=val("outreach-due");
+if(!release||!outlet||!channels.includes(channel)){msg("Enter the release and outlet.");return;}
+if(records.length>=250){msg("Tracker limit reached. Export and remove completed records first.");return;}
+if(records.some(function(r){return r.release.toLowerCase()===release.toLowerCase()&&r.outlet.toLowerCase()===outlet.toLowerCase()&&r.channel===channel;})){msg("This release, outlet and channel already exist.");return;}
+var id=globalThis.crypto&&typeof crypto.randomUUID==="function"?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);
+if(persist(records.concat([{id:id,release:release,outlet:outlet,channel:channel,due:date,permission:el("outreach-permission").checked,status:"Planned"}]))){e.target.reset();el("outreach-filter").value="all";msg("Saved locally. Nothing submitted.");render();}
+});
+el("outreach-filter").addEventListener("change",render);
+el("outreach-export").addEventListener("click",function(){var url=URL.createObjectURL(new Blob([JSON.stringify({schemaVersion:1,brand:"Lukulu Recordings",records:records},null,2)],{type:"application/json"}));var a=document.createElement("a");a.href=url;a.download="lukulu-outreach-tracker.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);msg("Export requested. Check your downloads.");});
+render();
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var key="lukulu-hq-v42-spotify-shortcut",form=document.getElementById("spotify-link-form"),input=document.getElementById("spotify-link-input"),open=document.getElementById("spotify-open"),message=document.getElementById("spotify-link-message");
+function normalise(raw){try{var u=new URL(raw);if(u.protocol!=="https:"||u.hostname!=="open.spotify.com"||u.port||u.username||u.password||!/^\/playlist\/[a-zA-Z0-9]{22}\/?$/.test(u.pathname))return "";return u.origin+u.pathname.replace(/\/$/,"");}catch(e){return "";}}
+function render(url){open.hidden=!url;open.style.display=url?"inline-flex":"none";if(url){open.href=url;}else{open.removeAttribute("href");}}
+try{var stored=normalise(localStorage.getItem(key)||"");input.value=stored;render(stored);}catch(e){message.textContent="Local storage unavailable.";}
+form.addEventListener("submit",function(e){e.preventDefault();var url=normalise(input.value.trim());if(!url){message.textContent="Use a valid HTTPS open.spotify.com playlist link.";return;}try{localStorage.setItem(key,url);input.value=url;render(url);message.textContent="Playlist shortcut saved on this device.";}catch(err){message.textContent="Could not save shortcut.";}});
+document.getElementById("spotify-clear").addEventListener("click",function(){try{localStorage.removeItem(key);input.value="";render("");message.textContent="Local shortcut cleared.";}catch(e){message.textContent="Could not clear storage.";}});
 })();
 </script>
 </body>
