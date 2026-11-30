@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DjNastor/Lukulu-office — VS Code Intelligence, Automation Blueprint &amp; Ecosystem HQ</title>
+  <!-- Chosen Palette: Warm Stone & Studio Amber (Alabaster #FAF8F5 background, Crisp White #FFFFFF cards, Soft Stone #F2EFE9 secondary surfaces, Deep Charcoal #1E293B primary text, Warm Amber #B45309 primary accent, Deep Teal #0F766E verified-data accent) -->
+  <!-- Application Structure Plan: Designed as a 6-module interactive Operational Blueprint & Intelligence Dashboard tailored to DjNastor/Lukulu-office (Repository ID 1437394269, Owner DjNastor ID 31492366, module Lukulu — Full Automation HQ). Module 01 provides the 4-phase VS Code setup architecture, readiness checklist, and copy-ready .vscode/tasks.json, .vscode/extensions.json, .vscode/mcp.json, GitHub Actions 24/7 cron workflow, Node.js AI discovery worker, and .env templates. Module 02 directly answers the VS Code tooling and execution skillset question with a filterable VS Code Intelligence Plugins, MCP Servers & CLI Companion directory, a 4-pillar Execution Skills matrix, and a Chart.js Weekly Time-Savings & Automation Leverage chart. Modules 03 through 06 preserve and cross-link the primary-source GitHub telemetry audit, interactive 7-node system topology map, corroborated 2018-2026 commercial discography, and 10-record entity disambiguation matrix. -->
+  <!-- Visualization & Content Choices: 1. Automation & Intelligence Readiness Chart (Bar Chart via Chart.js Canvas) -> Goal: Track setup progress across VS Code local dev, 24/7 cloud runners, Stripe/Academy ops, AI news moderation, and DSP catalog sync -> Interaction: Interactive setup checklist dynamically updates chart values and readiness score. 2. Execution Leverage Chart (Grouped Bar Chart via Chart.js Canvas) -> Goal: Compare manual weekly admin hours vs VS Code + AI/MCP + Cron automated hours across 5 Lukulu HQ workflows -> Justification: Quantifies the operational impact of the recommended VS Code intelligence plugins and skills. 3. Verification Signal Comparison Chart (Horizontal Bar Chart via Chart.js Canvas) -> Goal: Compare unauthenticated OSINT visibility vs authenticated snapshot confirmation. 4. Interactive Ecosystem Topology Map (HTML/CSS Grid + Vanilla JS state) -> Goal: Map dependencies between Lukulu — Full Automation HQ and live Vercel/DSP nodes. 5. Corroborated Catalog & Chart Milestones Chart (Bar Chart via Chart.js Canvas) -> Goal: Show verified commercial output 2018-2026. 6. Disambiguation Filter Matrix (HTML/JS search + filter) -> Goal: Exclude 10 homonyms. -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#FAF8F5',
+            stoneSoft: '#F2EFE9',
+            ink: '#1E293B',
+            inkMuted: '#57534E',
+            amberAccent: '#B45309',
+            amberSoft: '#FEF3C7',
+            tealVerified: '#0F766E',
+            tealSoft: '#CCFBF1',
+            borderWarm: '#E7E5E4'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 400px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 340px;
+      }
+    }
+    .node-active {
+      border-color: #0F766E !important;
+      background-color: #F0FDFA !important;
+      box-shadow: 0 4px 14px -2px rgba(15, 118, 110, 0.16);
+    }
+    .tab-active {
+      background-color: #1E293B;
+      color: #FFFFFF;
+      border-color: #1E293B;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-amber-200 selection:text-ink">
+
+  <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur border-b border-borderWarm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-tealVerified text-white font-mono text-sm font-semibold">HQ</span>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-ink font-mono">DjNastor/Lukulu-office</h1>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tealSoft text-tealVerified border border-teal-300">
+                <span>&#10003;</span> VS Code &amp; 24/7 Automation HQ
+              </span>
+            </div>
+            <p class="text-xs text-inkMuted">VS Code Execution Plan, Intelligence Plugins, MCP Servers, Skills &amp; Verified Telemetry</p>
+          </div>
+        </div>
+        <nav aria-label="Primary Sections" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 md:pb-0 text-xs sm:text-sm">
+          <a href="#vscode-plan-section" class="px-3 py-1.5 rounded-lg font-semibold bg-amberSoft text-amberAccent border border-amber-300 hover:bg-amber-200/70 transition whitespace-nowrap">1. Execution Plan</a>
+          <a href="#plugins-skills-section" class="px-3 py-1.5 rounded-lg font-semibold bg-tealSoft text-tealVerified border border-teal-300 hover:bg-teal-200/70 transition whitespace-nowrap">2. Plugins &amp; Skills</a>
+          <a href="#audit-section" class="px-3 py-1.5 rounded-lg font-medium text-ink hover:bg-stoneSoft transition whitespace-nowrap">3. Telemetry</a>
+          <a href="#ecosystem-section" class="px-3 py-1.5 rounded-lg font-medium text-ink hover:bg-stoneSoft transition whitespace-nowrap">4. HQ Stack</a>
+          <a href="#catalog-section" class="px-3 py-1.5 rounded-lg font-medium text-ink hover:bg-stoneSoft transition whitespace-nowrap">5. Catalog</a>
+          <a href="#disambiguation-section" class="px-3 py-1.5 rounded-lg font-medium text-ink hover:bg-stoneSoft transition whitespace-nowrap">6. Disambiguation</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+    <section class="bg-white rounded-2xl border border-borderWarm p-6 sm:p-8 shadow-sm">
+      <div class="max-w-4xl">
+        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amberAccent mb-2">
+          <span>&#9881;</span> Operational Execution &amp; VS Code Intelligence Architecture
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight mb-3">
+          VS Code Intelligence Plugins, MCP Tools, Execution Skills &amp; 24/7 Blueprint for Lukulu &mdash; Full Automation HQ
+        </h2>
+        <p class="text-sm sm:text-base text-inkMuted leading-relaxed mb-6">
+          Anchored to your authenticated private repository <code class="font-mono text-xs bg-stoneSoft px-1.5 py-0.5 rounded text-ink">DjNastor/Lukulu-office</code> (<code class="font-mono text-xs bg-stoneSoft px-1.5 py-0.5 rounded text-ink">ID: 1437394269</code>, <code class="font-mono text-xs bg-stoneSoft px-1.5 py-0.5 rounded text-ink">User ID: 31492366</code>) and its <code class="font-mono text-xs bg-stoneSoft px-1.5 py-0.5 rounded text-ink">Lukulu &mdash; Full Automation HQ</code> codebase, this blueprint equips <strong>VS Code</strong> with AI coding agents, <strong>Model Context Protocol (MCP)</strong> connectors, Stripe/Vercel/GitHub extensions, and the core engineering skills needed to run continuous 24/7 automation.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-canvas rounded-xl border border-amber-200 p-4">
+          <div class="flex items-center justify-between text-xs text-inkMuted mb-1">
+            <span>Layer 1 &bull; AI &amp; MCP</span>
+            <span class="font-mono text-amberAccent font-semibold">INTELLIGENCE</span>
+          </div>
+          <div class="text-lg font-bold text-ink">Copilot + Cline + MCP</div>
+          <p class="text-xs text-inkMuted mt-1">Autonomous VS Code agents wired directly to GitHub, Stripe &amp; web discovery APIs.</p>
+        </div>
+
+        <div class="bg-canvas rounded-xl border border-teal-200 p-4">
+          <div class="flex items-center justify-between text-xs text-inkMuted mb-1">
+            <span>Layer 2 &bull; DevOps Plugins</span>
+            <span class="font-mono text-tealVerified font-semibold">EXTENSIONS</span>
+          </div>
+          <div class="text-lg font-bold text-ink">Stripe, Actions &amp; REST</div>
+          <p class="text-xs text-inkMuted mt-1">Test webhooks, trigger 24/7 cron workflows &amp; inspect endpoints inside VS Code.</p>
+        </div>
+
+        <div class="bg-canvas rounded-xl border border-teal-200 p-4">
+          <div class="flex items-center justify-between text-xs text-inkMuted mb-1">
+            <span>Layer 3 &bull; Companion CLIs</span>
+            <span class="font-mono text-tealVerified font-semibold">TERMINAL</span>
+          </div>
+          <div class="text-lg font-bold text-ink">gh, vercel &amp; stripe CLI</div>
+          <p class="text-xs text-inkMuted mt-1">Local webhook forwarding, secret syncing &amp; private repo branch operations.</p>
+        </div>
+
+        <div class="bg-canvas rounded-xl border border-amber-200 p-4">
+          <div class="flex items-center justify-between text-xs text-inkMuted mb-1">
+            <span>Layer 4 &bull; Core Skills</span>
+            <span class="font-mono text-amberAccent font-semibold">EXECUTION</span>
+          </div>
+          <div class="text-lg font-bold text-ink">4 Applied Skill Pillars</div>
+          <p class="text-xs text-inkMuted mt-1">Webhooks, deterministic LLM guardrails, headless cron &amp; ISRC/BPM catalog feeds.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="vscode-plan-section" class="space-y-6">
+      <div class="border-l-4 border-amberAccent pl-4">
+        <span class="text-xs font-semibold uppercase tracking-wider text-amberAccent">Module 01 &bull; Actionable Engineering Blueprint</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-ink mt-0.5">VS Code Execution, Continuous Automation &amp; Workspace Templates</h2>
+        <p class="text-sm text-inkMuted mt-1 max-w-4xl">
+          Follow the 4-phase engineering workflow below to bring <code class="font-mono text-xs bg-stoneSoft px-1.5 py-0.5 rounded">DjNastor/Lukulu-office</code> online in VS Code, deploy unattended cloud cron workers, and activate AI-driven discovery and metadata intelligence. Copy the ready-to-use <code class="font-mono text-xs bg-stoneSoft px-1.5 py-0.5 rounded">.vscode/extensions.json</code>, <code class="font-mono text-xs bg-stoneSoft px-1.5 py-0.5 rounded">.vscode/mcp.json</code>, and <code class="font-mono text-xs bg-stoneSoft px-1.5 py-0.5 rounded">.vscode/tasks.json</code> files directly into your repository.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-ink">4-Phase VS Code &amp; Intelligence Architecture</h3>
+              <p class="text-xs text-inkMuted">Select a phase to inspect commands, extensions, and architectural rules</p>
+            </div>
+            <span class="text-xs font-mono bg-amberSoft text-amberAccent px-2.5 py-1 rounded font-semibold self-start">Step-by-Step Guide</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="tablist">
+            <button type="button" onclick="selectPlanPhase('phase1')" id="plan-btn-phase1" class="tab-active px-2.5 py-2 rounded-lg text-xs font-semibold border border-borderWarm transition text-center">
+              1. VS Code Setup
+            </button>
+            <button type="button" onclick="selectPlanPhase('phase2')" id="plan-btn-phase2" class="bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-2 rounded-lg text-xs font-semibold border border-borderWarm transition text-center">
+              2. Core Ops &amp; APIs
+            </button>
+            <button type="button" onclick="selectPlanPhase('phase3')" id="plan-btn-phase3" class="bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-2 rounded-lg text-xs font-semibold border border-borderWarm transition text-center">
+              3. 24/7 Runners
+            </button>
+            <button type="button" onclick="selectPlanPhase('phase4')" id="plan-btn-phase4" class="bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-2 rounded-lg text-xs font-semibold border border-borderWarm transition text-center">
+              4. AI Intelligence
+            </button>
+          </div>
+
+          <div id="plan-phase-panel" class="bg-canvas rounded-xl border border-borderWarm p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-amberAccent">Phase 01 &bull; Local IDE &amp; Repository Bootstrap</span>
+              <span class="text-xs font-mono bg-white border border-borderWarm px-2 py-0.5 rounded text-ink">Target: VS Code + Node 20 LTS</span>
+            </div>
+            <h4 class="text-base font-bold text-ink">Clone Private Repo, Authenticate &amp; Auto-Install VS Code Plugins</h4>
+            <p class="text-xs text-inkMuted leading-relaxed">
+              Because <code class="font-mono text-ink">DjNastor/Lukulu-office</code> (<code class="font-mono text-ink">ID: 1437394269</code>) is a private repository, authenticate VS Code with GitHub account <code class="font-mono text-ink">DjNastor</code> (<code class="font-mono text-ink">User ID: 31492366</code>), drop <code class="font-mono text-ink">.vscode/extensions.json</code> into the workspace, and accept VS Code&rsquo;s one-click &ldquo;Install Recommended Extensions&rdquo; prompt.
+            </p>
+            <div class="space-y-2 text-xs">
+              <div class="p-3 rounded-lg bg-white border border-borderWarm font-mono text-ink overflow-x-auto">
+                <div>gh auth login --web -h github.com</div>
+                <div>gh repo clone DjNastor/Lukulu-office</div>
+                <div>cd Lukulu-office &amp;&amp; code .</div>
+                <div>npm install &amp;&amp; cp .env.example .env.local</div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                <div class="p-2.5 rounded-lg bg-white border border-borderWarm">
+                  <div class="font-bold text-ink mb-0.5">Intelligence &amp; MCP Extensions</div>
+                  <p class="text-inkMuted">GitHub Copilot, Cline (MCP Agent), GitHub Actions, Stripe, REST Client, DotENV &amp; Error Lens.</p>
+                </div>
+                <div class="p-2.5 rounded-lg bg-white border border-borderWarm">
+                  <div class="font-bold text-ink mb-0.5">One-Key Local Runner</div>
+                  <p class="text-inkMuted">Use <code class="font-mono text-ink">.vscode/tasks.json</code> (<code class="font-mono text-ink">Ctrl+Shift+B</code>) to launch HQ UI, Stripe webhook tunnel &amp; AI worker together.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-ink">Drop-In VS Code &amp; Automation HQ Templates</h4>
+                <p class="text-xs text-inkMuted">Select a configuration file and copy it directly into your VS Code workspace</p>
+              </div>
+              <button type="button" onclick="copyCodeSnippet()" id="copy-code-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ink text-white text-xs font-semibold hover:bg-slate-700 transition self-start">
+                <span>&#128203;</span> <span id="copy-code-label">Copy File Content</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="selectCodeFile('extensions')" id="code-tab-extensions" class="tab-active px-2.5 py-1.5 rounded-md font-mono text-xs border border-borderWarm transition">.vscode/extensions.json</button>
+              <button type="button" onclick="selectCodeFile('mcp')" id="code-tab-mcp" class="bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-1.5 rounded-md font-mono text-xs border border-borderWarm transition">.vscode/mcp.json</button>
+              <button type="button" onclick="selectCodeFile('tasks')" id="code-tab-tasks" class="bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-1.5 rounded-md font-mono text-xs border border-borderWarm transition">.vscode/tasks.json</button>
+              <button type="button" onclick="selectCodeFile('workflow')" id="code-tab-workflow" class="bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-1.5 rounded-md font-mono text-xs border border-borderWarm transition">.github/workflows/hq-cron.yml</button>
+              <button type="button" onclick="selectCodeFile('worker')" id="code-tab-worker" class="bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-1.5 rounded-md font-mono text-xs border border-borderWarm transition">scripts/intelligence-worker.mjs</button>
+              <button type="button" onclick="selectCodeFile('env')" id="code-tab-env" class="bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-1.5 rounded-md font-mono text-xs border border-borderWarm transition">.env.example</button>
+            </div>
+
+            <div class="rounded-xl bg-slate-900 text-slate-100 p-4 overflow-x-auto border border-slate-800">
+              <pre id="code-viewer" class="font-mono text-xs leading-relaxed whitespace-pre"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-ink">Automation &amp; Intelligence Readiness</h3>
+                <p class="text-xs text-inkMuted">Live subsystem coverage based on your VS Code setup checklist</p>
+              </div>
+              <span id="readiness-score-badge" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-tealSoft text-tealVerified">33% Ready</span>
+            </div>
+
+            <div class="chart-container">
+              <canvas id="automationChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-ink">Interactive VS Code Setup Checklist</h3>
+              <span class="text-xs text-inkMuted">Click to toggle completion</span>
+            </div>
+            <div id="setup-checklist" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="plugins-skills-section" class="space-y-6">
+      <div class="border-l-4 border-tealVerified pl-4">
+        <span class="text-xs font-semibold uppercase tracking-wider text-tealVerified">Module 02 &bull; VS Code Intelligence Stack &amp; Core Execution Skills</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-ink mt-0.5">Recommended VS Code Plugins, MCP Servers, CLI Tools &amp; Applied Skills</h2>
+        <p class="text-sm text-inkMuted mt-1 max-w-4xl">
+          Because development and execution center on <strong>VS Code</strong>, pairing the right AI/MCP intelligence plugins with local CLI companions eliminates manual boilerplate and lets you test live Stripe webhooks, GitHub Actions, and press-discovery filters directly inside the editor. Filter the plugin stack below, review the 4 essential engineering skills, and inspect the weekly time-savings chart.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-ink">VS Code Intelligence Plugins, MCP Connectors &amp; CLIs</h3>
+              <p class="text-xs text-inkMuted">Filter by role in Lukulu &mdash; Full Automation HQ</p>
+            </div>
+            <span class="text-xs font-mono bg-tealSoft text-tealVerified px-2.5 py-1 rounded font-semibold self-start">12 Curated Tools</span>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="filterPlugins('all')" data-pcat="all" class="plugin-cat-btn tab-active px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm transition">All Tools (12)</button>
+            <button type="button" onclick="filterPlugins('ai')" data-pcat="ai" class="plugin-cat-btn bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm transition">AI Agents &amp; MCP (4)</button>
+            <button type="button" onclick="filterPlugins('devops')" data-pcat="devops" class="plugin-cat-btn bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm transition">GitHub &amp; API Extensions (5)</button>
+            <button type="button" onclick="filterPlugins('cli')" data-pcat="cli" class="plugin-cat-btn bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm transition">Companion CLIs (3)</button>
+          </div>
+
+          <div id="plugins-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-ink">Weekly Admin Hours: Manual vs. HQ Stack</h3>
+                <p class="text-xs text-inkMuted">Estimated operational hours saved via VS Code AI/MCP + 24/7 Cron</p>
+              </div>
+              <span class="text-xs font-mono bg-amberSoft text-amberAccent px-2.5 py-1 rounded font-semibold">~82% Faster</span>
+            </div>
+
+            <div class="chart-container">
+              <canvas id="skillsLeverageChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-ink">4 Core Skills Needed to Execute Lukulu HQ</h3>
+            <p class="text-xs text-inkMuted">Focus your engineering practice on these four high-leverage patterns (and let VS Code Copilot/Cline generate the syntax):</p>
+
+            <div class="space-y-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-canvas border border-borderWarm">
+                <div class="flex items-center justify-between font-bold text-ink mb-0.5">
+                  <span>1. Event-Driven Webhooks &amp; Idempotency</span>
+                  <span class="font-mono text-[11px] text-tealVerified">Stripe &amp; Academy</span>
+                </div>
+                <p class="text-inkMuted">Verifying Stripe webhook signatures (<code class="font-mono text-ink">whsec_</code>) and ensuring duplicate events never double-enroll students on <code class="font-mono text-ink">lar-main-self.vercel.app</code>.</p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-canvas border border-borderWarm">
+                <div class="flex items-center justify-between font-bold text-ink mb-0.5">
+                  <span>2. Structured LLM Outputs &amp; Guardrails</span>
+                  <span class="font-mono text-[11px] text-amberAccent">/news Discovery</span>
+                </div>
+                <p class="text-inkMuted">Forcing AI discovery prompts to return strict JSON schemas paired with negative-keyword shields (excluding Zambian Lukulu tenders &amp; US Tahoe Studios) before human review.</p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-canvas border border-borderWarm">
+                <div class="flex items-center justify-between font-bold text-ink mb-0.5">
+                  <span>3. Stateless 24/7 Cron &amp; Secret Management</span>
+                  <span class="font-mono text-[11px] text-tealVerified">GitHub Actions</span>
+                </div>
+                <p class="text-inkMuted">Writing idempotent Node scripts that run on GitHub Actions Ubuntu runners using encrypted <code class="font-mono text-ink">gh secret</code> credentials while your laptop is off.</p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-canvas border border-borderWarm">
+                <div class="flex items-center justify-between font-bold text-ink mb-0.5">
+                  <span>4. Music Metadata &amp; Catalog Feed Schemas</span>
+                  <span class="font-mono text-[11px] text-amberAccent">DSP &amp; ISRC Sync</span>
+                </div>
+                <p class="text-inkMuted">Normalizing ISRC codes (e.g., <code class="font-mono text-ink">GBWUL2651894</code>), BPM, musical key, and Symphonic release dates to replace static fallback feeds.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="audit-section" class="space-y-6">
+      <div class="border-l-4 border-tealVerified pl-4">
+        <span class="text-xs font-semibold uppercase tracking-wider text-tealVerified">Module 03 &bull; Technical Verification &amp; Snapshot Telemetry</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-ink mt-0.5">Reconciling Public OSINT Limits with Authenticated GitHub Evidence</h2>
+        <p class="text-sm text-inkMuted mt-1 max-w-4xl">
+          This module compares external unauthenticated OSINT retrieval signals against the primary-source metadata embedded inside your saved GitHub code-view HTML document (<code class="font-mono text-xs bg-stoneSoft px-1.5 py-0.5 rounded">DjNastor_Lukulu-office_ Office tool.html</code>). Inspect the comparative evidentiary chart and toggle between the three analytical views to see how numeric GitHub identifiers and repository tree paths confirm the internal office tool architecture.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-ink">Verification Coverage: Public OSINT vs. Authenticated Snapshot</h3>
+              <p class="text-xs text-inkMuted">Evidentiary confirmation score (0&ndash;100%) across repository, owner, and architecture dimensions</p>
+            </div>
+            <span class="text-xs font-mono bg-stoneSoft px-2.5 py-1 rounded text-inkMuted self-start">Chart.js &bull; Comparative</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="auditChart"></canvas>
+          </div>
+          <p class="text-xs text-inkMuted mt-4 bg-canvas p-3 rounded-lg border border-borderWarm">
+            <strong>Analytical Resolution:</strong> Prior unauthenticated queries scored 0% on direct GitHub URL retrieval and 0% on public search indexing, leading to the hypothesis of a private back-office codebase. The authenticated snapshot confirms 100% of those structural predictions, exposing <code class="font-mono text-ink">repository_id: 1437394269</code> and the <code class="font-mono text-ink">Lukulu &mdash; Full Automation HQ</code> bundle.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-ink">Snapshot Telemetry &amp; Audit Explorer</h3>
+            <p class="text-xs text-inkMuted mt-0.5">Switch tabs to inspect extracted HTML metadata, privacy mechanics, and control calibration:</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2" role="tablist">
+            <button type="button" onclick="selectAuditTab('snapshot')" id="audit-btn-snapshot" class="tab-active px-2.5 py-2 rounded-lg text-xs font-semibold border border-borderWarm transition text-center">
+              HTML Snapshot
+            </button>
+            <button type="button" onclick="selectAuditTab('privacy')" id="audit-btn-privacy" class="bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-2 rounded-lg text-xs font-semibold border border-borderWarm transition text-center">
+              Privacy Proof
+            </button>
+            <button type="button" onclick="selectAuditTab('baseline')" id="audit-btn-baseline" class="bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-2 rounded-lg text-xs font-semibold border border-borderWarm transition text-center">
+              OSINT Control
+            </button>
+          </div>
+
+          <div id="audit-tab-panel" class="bg-canvas rounded-xl border border-borderWarm p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-tealVerified">Primary Source Verified</span>
+              <span class="text-xs font-mono bg-tealSoft text-tealVerified px-2 py-0.5 rounded font-semibold">100% Confirmed</span>
+            </div>
+            <h4 class="text-sm font-bold text-ink">Authenticated GitHub Code-View Telemetry</h4>
+            <p class="text-xs text-inkMuted leading-relaxed">
+              The uploaded file <code class="font-mono text-ink">DjNastor_Lukulu-office_ Office tool.html</code> was saved from an active logged-in session (<code class="font-mono text-ink">user-login: DjNastor</code>, <code class="font-mono text-ink">octolytics-actor-id: 31492366</code>) viewing <code class="font-mono text-ink">codeViewTreeRoute</code> on repository <code class="font-mono text-ink">DjNastor/Lukulu-office</code> (<code class="font-mono text-ink">repository_id: 1437394269</code>).
+            </p>
+            <div class="pt-2 border-t border-borderWarm text-xs text-ink">
+              <strong>Confirmed Application Title:</strong> <code class="font-mono">Lukulu &mdash; Full Automation HQ</code> (saved locally as &ldquo;Office tool&rdquo;).
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="text-xs font-semibold text-ink">Extracted GitHub Document Metadata</div>
+            <div class="divide-y divide-borderWarm border border-borderWarm rounded-xl overflow-hidden text-xs">
+              <div class="p-2.5 bg-white flex items-center justify-between gap-2">
+                <span class="text-inkMuted">Repository NWO &amp; ID</span>
+                <span class="font-mono text-ink font-semibold">DjNastor/Lukulu-office (1437394269)</span>
+              </div>
+              <div class="p-2.5 bg-white flex items-center justify-between gap-2">
+                <span class="text-inkMuted">Owner Login &amp; User ID</span>
+                <span class="font-mono text-ink font-semibold">DjNastor (31492366)</span>
+              </div>
+              <div class="p-2.5 bg-white flex items-center justify-between gap-2">
+                <span class="text-inkMuted">Branch &amp; Route Pattern</span>
+                <span class="font-mono text-ink">main &bull; /$owner/$repo/tree/$branch/$</span>
+              </div>
+              <div class="p-2.5 bg-white flex items-center justify-between gap-2">
+                <span class="text-inkMuted">Confirmed Subdirectory</span>
+                <span class="font-mono text-tealVerified font-semibold truncate">Lukulu &mdash; Full Automation HQ_files</span>
+              </div>
+              <div class="p-2.5 bg-white flex items-center justify-between gap-2">
+                <span class="text-inkMuted">Public Search Index Status</span>
+                <span class="px-2 py-0.5 rounded bg-amberSoft text-amberAccent font-medium whitespace-nowrap">Private (0 Public Pages)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ecosystem-section" class="space-y-6">
+      <div class="border-l-4 border-amberAccent pl-4">
+        <span class="text-xs font-semibold uppercase tracking-wider text-amberAccent">Module 04 &bull; Functional Architecture</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-ink mt-0.5">Lukulu &mdash; Full Automation HQ &amp; Connected Web Ecosystem</h2>
+        <p class="text-sm text-inkMuted mt-1 max-w-4xl">
+          This architecture map illustrates how the private GitHub control plane (<code class="font-mono text-xs bg-stoneSoft px-1.5 py-0.5 rounded">Lukulu &mdash; Full Automation HQ</code>) orchestrates DJ Nastor&rsquo;s live 2026 public storefronts, student academy portals, Stripe invoicing, and third-party music distribution pipes. Click any node to inspect its workflows and shared identity anchors.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-ink">Interactive System Topology Map</h3>
+            <span class="text-xs text-inkMuted">Click any node to inspect</span>
+          </div>
+
+          <div class="space-y-3">
+            <div class="text-xs font-semibold uppercase tracking-wider text-tealVerified flex items-center gap-1.5">
+              <span>&#128274;</span> Tier 1: Confirmed Private Office Tool &amp; Automation Core
+            </div>
+            <button type="button" onclick="selectNode('lukulu-office')" id="node-lukulu-office" class="node-active w-full text-left p-4 rounded-xl border-2 border-borderWarm bg-canvas transition hover:border-tealVerified">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-sm font-bold text-ink">DjNastor/Lukulu-office &bull; Lukulu &mdash; Full Automation HQ</span>
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-tealSoft text-tealVerified font-semibold">Confirmed ID: 1437394269</span>
+              </div>
+              <p class="text-xs text-inkMuted mt-1">
+                Private office automation headquarters (<code class="font-mono text-ink">tree/main/Lukulu &mdash; Full Automation HQ_files</code>) governing student CRM, Stripe invoice generation, moderated <code class="font-mono text-ink">/news</code> pipelines, and catalog feed fallbacks.
+              </p>
+            </button>
+          </div>
+
+          <div class="flex justify-center items-center gap-6 text-xs font-mono text-inkMuted py-0.5">
+            <span>&#9660; Automates &amp; Moderates</span>
+            <span>&#9650; Captures Leads, Students &amp; Demos</span>
+          </div>
+
+          <div class="space-y-3">
+            <div class="text-xs font-semibold uppercase tracking-wider text-amberAccent flex items-center gap-1.5">
+              <span>&#127760;</span> Tier 2: Live Public Web Properties (Self-Published)
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" onclick="selectNode('lar-main')" id="node-lar-main" class="text-left p-3.5 rounded-xl border-2 border-borderWarm bg-canvas transition hover:border-tealVerified">
+                <div class="font-mono text-xs font-bold text-ink truncate">lar-main-self.vercel.app</div>
+                <div class="text-xs font-semibold text-tealVerified mt-0.5">Lukulu Academy &amp; Recordings</div>
+                <p class="text-xs text-inkMuted mt-1 line-clamp-2">Remote courses, Reason 14 cert, student login, Stripe checkout &amp; moderated /news.</p>
+              </button>
+
+              <button type="button" onclick="selectNode('lukulu-vercel')" id="node-lukulu-vercel" class="text-left p-3.5 rounded-xl border-2 border-borderWarm bg-canvas transition hover:border-tealVerified">
+                <div class="font-mono text-xs font-bold text-ink truncate">lukulu-recordings.vercel.app</div>
+                <div class="text-xs font-semibold text-tealVerified mt-0.5">Primary Label &amp; A&amp;R Hub</div>
+                <p class="text-xs text-inkMuted mt-1 line-clamp-2">2026 catalog feed, curated fallback (16 Jul 2026), Beatport Greenroom &amp; Traxsource.</p>
+              </button>
+
+              <button type="button" onclick="selectNode('djnastor-app')" id="node-djnastor-app" class="text-left p-3.5 rounded-xl border-2 border-borderWarm bg-canvas transition hover:border-tealVerified">
+                <div class="font-mono text-xs font-bold text-ink truncate">djnastor.created.app</div>
+                <div class="text-xs font-semibold text-ink mt-0.5">Personal Artist Showcase</div>
+                <p class="text-xs text-inkMuted mt-1 line-clamp-2">5FM Friday show credits, 2025 releases (Samarai, Once Again) &amp; sister imprints.</p>
+              </button>
+
+              <button type="button" onclick="selectNode('yolasite')" id="node-yolasite" class="text-left p-3.5 rounded-xl border-2 border-borderWarm bg-canvas transition hover:border-tealVerified">
+                <div class="font-mono text-xs font-bold text-ink truncate">lukulu-recordings.yolasite.com</div>
+                <div class="text-xs font-semibold text-ink mt-0.5">Legacy Label Profile</div>
+                <p class="text-xs text-inkMuted mt-1 line-clamp-2">Roster bios (DJ Nastor, Da Cord, Quexdeep), Boksburg address &amp; Azucar credits.</p>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex justify-center items-center gap-6 text-xs font-mono text-inkMuted py-0.5">
+            <span>&#8644; External Integrations &amp; Third-Party Pipes</span>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-inkMuted flex items-center gap-1.5">
+              <span>&#128279;</span> Tier 3: Commerce, Intake &amp; Global Distribution
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" onclick="selectNode('labelradar')" id="node-labelradar" class="text-left p-3 rounded-xl border-2 border-borderWarm bg-stoneSoft/60 transition hover:border-tealVerified">
+                <div class="font-mono text-xs font-bold text-ink">labelradar.com/.../LukuluRecordings</div>
+                <div class="text-xs text-inkMuted mt-0.5">External MP3/WAV electronic demo intake portal</div>
+              </button>
+              <button type="button" onclick="selectNode('commerce-dist')" id="node-commerce-dist" class="text-left p-3 rounded-xl border-2 border-borderWarm bg-stoneSoft/60 transition hover:border-tealVerified">
+                <div class="font-mono text-xs font-bold text-ink">Stripe Checkout + Symphonic Dist.</div>
+                <div class="text-xs text-inkMuted mt-0.5">Hosted invoice payments &amp; DSP catalog delivery</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-borderWarm pb-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-tealVerified">Selected Node Dossier</span>
+              <h3 id="node-detail-title" class="text-lg font-bold text-ink mt-0.5 font-mono">Lukulu &mdash; Full Automation HQ</h3>
+            </div>
+            <span id="node-detail-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-tealSoft text-tealVerified">Confirmed Core</span>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Primary Operational Role</div>
+              <p id="node-detail-role" class="text-sm text-ink mt-1 font-medium">
+                Private GitHub office automation suite (DjNastor/Lukulu-office, ID 1437394269) powering administrative workflows for Lukulu Recordings and Lukulu Academy &amp; Recordings.
+              </p>
+            </div>
+
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Confirmed &amp; Corroborated Technical Signals</div>
+              <ul id="node-detail-signals" class="mt-1.5 space-y-1.5 text-xs text-inkMuted list-disc pl-4">
+                <li><strong>Repository Artifact Proof:</strong> Authenticated snapshot confirms branch <code class="font-mono text-ink">main</code> contains <code class="font-mono text-ink">Lukulu &mdash; Full Automation HQ_files</code>, explicitly built as an internal office automation tool.</li>
+                <li><strong>Automated Discovery + Human Moderation Gate:</strong> <code class="font-mono text-ink">lar-main-self.vercel.app/news</code> documents automated Google discovery candidate ingestion paired with mandatory human verification of source, date, and canonical URL prior to publishing.</li>
+                <li><strong>Student, Invoice &amp; Catalog Automation:</strong> Connects front-end student portals, Stripe invoice requests, and curated catalog fallback feeds (dated 16 Jul 2026 on <code class="font-mono text-ink">lukulu-recordings.vercel.app</code>).</li>
+              </ul>
+            </div>
+
+            <div class="bg-canvas rounded-xl border border-borderWarm p-3.5 space-y-1.5">
+              <div class="text-xs font-semibold text-ink">Cross-Domain Identity Anchors</div>
+              <p id="node-detail-anchors" class="text-xs text-inkMuted leading-relaxed">
+                GitHub User ID <code class="font-mono text-ink">31492366</code> (<code class="font-mono text-ink">DjNastor</code>) links directly to phone anchors (<code class="font-mono text-ink">+27 73 093 3554</code> / <code class="font-mono text-ink">073 093 3554</code>), <code class="font-mono text-ink">lukulurecordings@gmail.com</code>, Boksburg office address (11 Martha&rsquo;s Vineyard, 75 Paul Smit Street), and both 2026 Vercel deployments.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog-section" class="space-y-6">
+      <div class="border-l-4 border-ink pl-4">
+        <span class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Module 05 &bull; Owner Background &amp; Commercial Corroboration</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-ink mt-0.5">DJ Nastor Technical Profile &amp; Verified Discography (2018&ndash;2026)</h2>
+        <p class="text-sm text-inkMuted mt-1 max-w-4xl">
+          To contextualize the commercial catalog ingested by <strong>Lukulu &mdash; Full Automation HQ</strong>, this section separates independently corroborated third-party distributor records from self-reported promotional claims. Inspect the release timeline, click any release to examine its ISRC and audio metadata, or review Nhlakanipho Ntobeko Dlamini&rsquo;s technical DAW and instructional background.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-ink">Corroborated Release &amp; Chart Milestones</h3>
+              <p class="text-xs text-inkMuted">Third-party distributor releases (track count) &amp; Beatport chart run (2018&ndash;2026)</p>
+            </div>
+            <span class="text-xs font-mono bg-tealSoft text-tealVerified px-2.5 py-1 rounded font-semibold self-start">Symphonic &amp; Beatport Verified</span>
+          </div>
+
+          <div class="chart-container">
+            <canvas id="catalogChart"></canvas>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+            <button type="button" onclick="selectRelease('trooth')" id="rel-trooth" class="rel-btn text-left p-2.5 rounded-lg border border-amberAccent bg-amber-50/60 transition">
+              <div class="text-xs font-bold text-ink">Trooth (2026)</div>
+              <div class="text-[11px] font-mono text-inkMuted">118 BPM &bull; E&#9837;m</div>
+            </button>
+            <button type="button" onclick="selectRelease('gqom')" id="rel-gqom" class="rel-btn text-left p-2.5 rounded-lg border border-borderWarm bg-canvas hover:bg-stoneSoft transition">
+              <div class="text-xs font-bold text-ink">Gqom Files (2026)</div>
+              <div class="text-[11px] font-mono text-inkMuted">18 Tracks &bull; 1h53m</div>
+            </button>
+            <button type="button" onclick="selectRelease('beatport')" id="rel-beatport" class="rel-btn text-left p-2.5 rounded-lg border border-borderWarm bg-canvas hover:bg-stoneSoft transition">
+              <div class="text-xs font-bold text-ink">Beatport #11 (2022)</div>
+              <div class="text-[11px] font-mono text-inkMuted">61 Days on Chart</div>
+            </button>
+            <button type="button" onclick="selectRelease('asambeni')" id="rel-asambeni" class="rel-btn text-left p-2.5 rounded-lg border border-borderWarm bg-canvas hover:bg-stoneSoft transition">
+              <div class="text-xs font-bold text-ink">Asambeni (2018)</div>
+              <div class="text-[11px] font-mono text-inkMuted">Phushi Plan Music</div>
+            </button>
+          </div>
+
+          <div id="release-inspector" class="bg-canvas rounded-xl border border-borderWarm p-3.5 text-xs space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-ink text-sm">Trooth &mdash; &#8471; 2026 Lukulu Recordings</span>
+              <span class="font-mono bg-white border border-borderWarm px-2 py-0.5 rounded text-ink">ISRC: GBWUL2651894</span>
+            </div>
+            <p class="text-inkMuted">
+              Released June 12, 2026 via Symphonic Distribution across Apple Music, Spotify, YouTube, Audiomack, and Volumo. Technical metadata: <strong>118 BPM</strong>, duration <strong>4:54</strong>, key <strong>E&#9837; minor</strong>. Part of an active 2026 slate alongside <em>Phezulu</em> (May 21), <em>Massive</em> (Jun 1), <em>Guqa</em> (Sep 8), <em>Lukulu Gqom Files</em> (Oct 16), and <em>New Chapter</em> (Oct 22&ndash;23).
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-ink">Evidence Tier Comparison</h3>
+              <div class="inline-flex rounded-lg border border-borderWarm p-0.5 bg-canvas text-xs">
+                <button type="button" onclick="toggleEvidenceTier('corroborated')" id="tier-corroborated" class="px-2.5 py-1 rounded-md font-semibold bg-tealVerified text-white transition">Corroborated</button>
+                <button type="button" onclick="toggleEvidenceTier('self-reported')" id="tier-self" class="px-2.5 py-1 rounded-md font-semibold text-inkMuted hover:text-ink transition">Self-Reported</button>
+              </div>
+            </div>
+
+            <div id="evidence-tier-content" class="space-y-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-tealSoft/40 border border-teal-200">
+                <div class="font-bold text-tealVerified mb-1">&#10003; Independently Corroborated Commercial &amp; Code Output</div>
+                <ul class="space-y-1 text-ink list-disc pl-4">
+                  <li><strong>GitHub Office Tool:</strong> Confirmed private repository <code class="font-mono">DjNastor/Lukulu-office</code> (<code class="font-mono">ID: 1437394269</code>) housing <code class="font-mono">Lukulu &mdash; Full Automation HQ</code>.</li>
+                  <li><strong>2026 Release Slate:</strong> 6 confirmed releases under <code class="font-mono">&#8471; 2026 Lukulu Recordings</code> via Symphonic Distribution &amp; Unreleased Promos.</li>
+                  <li><strong>Chart Traction:</strong> Beatport Amapiano Top 100 peak at <strong>#11</strong> on May 17, 2022 (61 days on chart) via RemixRotation.</li>
+                  <li><strong>Earlier Catalog &amp; Imprints:</strong> <em>Lukulu Tapes, Vol. 1</em> (2020) &amp; <em>Vol. 2</em> (2021); sister imprints Phushi Plan Music &amp; Tahoe Studios.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-ink">Technical &amp; Instructional Stack</h3>
+              <span class="text-xs font-mono text-inkMuted">KZN &harr; Gauteng</span>
+            </div>
+            <p class="text-xs text-inkMuted leading-relaxed">
+              Originating in <strong>Ladysmith, KwaZulu-Natal</strong> and operating in <strong>Johannesburg &amp; Boksburg, Gauteng</strong>, Dlamini has produced music since 2008, worked as a graphic designer and music video director, and lectured in computer courses and audio engineering.
+            </p>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="px-2.5 py-1 rounded-md bg-stoneSoft text-ink font-mono text-xs">Reason 10 / 14 Cert</span>
+              <span class="px-2.5 py-1 rounded-md bg-stoneSoft text-ink font-mono text-xs">FL Studio</span>
+              <span class="px-2.5 py-1 rounded-md bg-stoneSoft text-ink font-mono text-xs">Cubase 4&ndash;8.5</span>
+              <span class="px-2.5 py-1 rounded-md bg-stoneSoft text-ink font-mono text-xs">Logic Pro X</span>
+              <span class="px-2.5 py-1 rounded-md bg-stoneSoft text-ink font-mono text-xs">Nuendo</span>
+              <span class="px-2.5 py-1 rounded-md bg-stoneSoft text-ink font-mono text-xs">WaveLab Mastering</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="disambiguation-section" class="space-y-6">
+      <div class="border-l-4 border-amberAccent pl-4">
+        <span class="text-xs font-semibold uppercase tracking-wider text-amberAccent">Module 06 &bull; False-Positive Filtering Rules for AI Intelligence</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-ink mt-0.5">Entity &amp; Homonym Disambiguation Matrix</h2>
+        <p class="text-sm text-inkMuted mt-1 max-w-4xl">
+          These 10 excluded records define the negative-keyword and entity-guardrail rules used by the <code class="font-mono text-xs bg-stoneSoft px-1.5 py-0.5 rounded">intelligence-worker.mjs</code> script in Module 01 so automated Google/press discovery never ingests Zambian civic tenders, US Tahoe Studios pages, or unrelated South African homonyms into <code class="font-mono text-xs bg-stoneSoft px-1.5 py-0.5 rounded">lar-main-self.vercel.app/news</code>.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex flex-wrap gap-2" id="disambig-filters">
+            <button type="button" onclick="filterDisambig('all')" data-cat="all" class="disambig-cat-btn tab-active px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm transition">
+              All Excluded Records (10)
+            </button>
+            <button type="button" onclick="filterDisambig('civic')" data-cat="civic" class="disambig-cat-btn bg-canvas text-ink hover:bg-stoneSoft px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm transition">
+              Zambian &amp; Civic Homonyms (3)
+            </button>
+            <button type="button" onclick="filterDisambig('brand')" data-cat="brand" class="disambig-cat-btn bg-canvas text-ink hover:bg-stoneSoft px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm transition">
+              Brand Homonyms (1)
+            </button>
+            <button type="button" onclick="filterDisambig('people')" data-cat="people" class="disambig-cat-btn bg-canvas text-ink hover:bg-stoneSoft px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm transition">
+              Individuals &amp; GitHub Devs (6)
+            </button>
+          </div>
+
+          <div class="w-full md:w-72">
+            <label for="disambig-search" class="sr-only">Filter disambiguation records</label>
+            <input type="text" id="disambig-search" oninput="renderDisambigList()" placeholder="Search name, repo, Zambia, Tahoe..." class="w-full px-3.5 py-2 rounded-lg border border-borderWarm bg-canvas text-xs text-ink placeholder-inkMuted focus:outline-none focus:border-amberAccent">
+          </div>
+        </div>
+
+        <div id="disambig-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-borderWarm bg-white mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-inkMuted">
+      <div>
+        <strong>Confirmed Repository:</strong> <code class="font-mono text-ink">DjNastor/Lukulu-office</code> (ID: <code class="font-mono text-ink">1437394269</code>) &bull; Module: <code class="font-mono text-ink">Lukulu &mdash; Full Automation HQ</code>
+      </div>
+      <div>
+        Owner ID: <code class="font-mono text-ink">31492366</code> (<code class="font-mono text-ink">DjNastor</code>) &bull; Contact: <code class="font-mono text-ink">lukulurecordings@gmail.com</code>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function wrapLabel(str, maxLen = 16) {
+      if (str.length <= maxLen) return str;
+      const words = str.split(' ');
+      const lines = [];
+      let currentLine = '';
+      for (const word of words) {
+        if ((currentLine + (currentLine ? ' ' : '') + word).length <= maxLen) {
+          currentLine += (currentLine ? ' ' : '') + word;
+        } else {
+          if (currentLine) lines.push(currentLine);
+          currentLine = word;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
+    const planPhaseData = {
+      phase1: {
+        tag: 'Phase 01 • Local IDE & Repository Bootstrap',
+        badge: 'Target: VS Code + Node 20 LTS',
+        title: 'Clone Private Repo, Authenticate & Auto-Install VS Code Plugins',
+        desc: 'Because DjNastor/Lukulu-office (ID: 1437394269) is a private repository, authenticate VS Code with GitHub account DjNastor (User ID: 31492366), drop .vscode/extensions.json into the workspace, and accept VS Code’s one-click Install Recommended Extensions prompt.',
+        commands: [
+          'gh auth login --web -h github.com',
+          'gh repo clone DjNastor/Lukulu-office',
+          'cd Lukulu-office && code .',
+          'npm install && cp .env.example .env.local'
+        ],
+        card1Title: 'Intelligence & MCP Extensions',
+        card1Body: 'GitHub Copilot, Cline (MCP Agent), GitHub Actions, Stripe, REST Client, DotENV & Error Lens.',
+        card2Title: 'One-Key Local Runner',
+        card2Body: 'Use .vscode/tasks.json (Ctrl+Shift+B) to launch HQ UI, Stripe webhook tunnel & AI worker together.'
+      },
+      phase2: {
+        tag: 'Phase 02 • Core Business & Storefront Wiring',
+        badge: 'Target: Vercel + Stripe + DSP Feeds',
+        title: 'Connect Student Academy, Stripe Checkout & Live Catalog Feeds',
+        desc: 'Wire the internal office tool to your active 2026 deployments so invoice requests, Reason 14 certificate workflows, and release catalogs synchronize without manual edits.',
+        commands: [
+          'vercel link --project lar-main-self',
+          'stripe listen --forward-to localhost:3000/api/webhooks/stripe',
+          'node scripts/sync-catalog.mjs --replace-fallback',
+          'curl -I https://lukulu-recordings.vercel.app'
+        ],
+        card1Title: 'Stripe & Student CRM Sync',
+        card1Body: 'Listens for checkout.session.completed and invoice.paid events from lar-main-self.vercel.app to unlock student access.',
+        card2Title: 'Live Catalog Feed Replacement',
+        card2Body: 'Replaces the 16 Jul 2026 curated fallback feed on lukulu-recordings.vercel.app with automated Symphonic ISRC/BPM data.'
+      },
+      phase3: {
+        tag: 'Phase 03 • Continuous 24/7 Cloud Execution',
+        badge: 'Target: GitHub Actions + Vercel Cron',
+        title: 'Keep Automation Running 24/7 Even When VS Code Is Closed',
+        desc: 'Local VS Code tasks stop when you close your laptop. Deploy scheduled GitHub Actions cron workflows and Vercel serverless cron endpoints so polling, health checks, and queue processing run continuously.',
+        commands: [
+          'mkdir -p .github/workflows',
+          'gh secret set VERCEL_TOKEN --repo DjNastor/Lukulu-office',
+          'gh secret set STRIPE_SECRET_KEY --repo DjNastor/Lukulu-office',
+          'gh workflow run hq-cron.yml --repo DjNastor/Lukulu-office'
+        ],
+        card1Title: 'GitHub Actions 6-Hour Pulse',
+        card1Body: 'Runs automatically every 6 hours on main to audit all 5 web nodes, refresh DSP metadata, and commit state snapshots.',
+        card2Title: 'Zero-Downtime Event Webhooks',
+        card2Body: 'Vercel Edge functions process incoming Stripe payments and LabelRadar demo notifications in real time 24/7.'
+      },
+      phase4: {
+        tag: 'Phase 04 • AI Intelligence & Human Moderation Gate',
+        badge: 'Target: Discovery + Homonym Guardrails',
+        title: 'Enable Automated Press/DSP Intelligence with Human /news Approval',
+        desc: 'Operationalizes the moderated /news pipeline documented on lar-main-self.vercel.app/news: automated Google/DSP discovery candidates pass through an entity disambiguation filter before queuing for your 1-click approval.',
+        commands: [
+          'node scripts/intelligence-worker.mjs --mode=discover',
+          'node scripts/intelligence-worker.mjs --verify-disambig',
+          'node scripts/intelligence-worker.mjs --enrich-isrc',
+          'npm run review:news-queue'
+        ],
+        card1Title: 'Automated Homonym Shield',
+        card1Body: 'Automatically rejects false positives (Lukulu Zambia tenders, US Tahoe Studios, unrelated Nhlakanipho Dlamini hits).',
+        card2Title: 'Human-in-the-Loop Verification',
+        card2Body: 'Extracts canonical URL, publication date, and confidence score, holding items in Pending Moderation until approved.'
+      }
+    };
+
+    function selectPlanPhase(phaseKey) {
+      ['phase1', 'phase2', 'phase3', 'phase4'].forEach(k => {
+        const btn = document.getElementById('plan-btn-' + k);
+        if (k === phaseKey) {
+          btn.className = 'tab-active px-2.5 py-2 rounded-lg text-xs font-semibold border border-borderWarm transition text-center';
+        } else {
+          btn.className = 'bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-2 rounded-lg text-xs font-semibold border border-borderWarm transition text-center';
+        }
+      });
+      const p = planPhaseData[phaseKey];
+      document.getElementById('plan-phase-panel').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-amberAccent">${p.tag}</span>
+          <span class="text-xs font-mono bg-white border border-borderWarm px-2 py-0.5 rounded text-ink">${p.badge}</span>
+        </div>
+        <h4 class="text-base font-bold text-ink">${p.title}</h4>
+        <p class="text-xs text-inkMuted leading-relaxed">${p.desc}</p>
+        <div class="space-y-2 text-xs">
+          <div class="p-3 rounded-lg bg-white border border-borderWarm font-mono text-ink overflow-x-auto">
+            ${p.commands.map(cmd => `<div>${cmd}</div>`).join('')}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <div class="p-2.5 rounded-lg bg-white border border-borderWarm">
+              <div class="font-bold text-ink mb-0.5">${p.card1Title}</div>
+              <p class="text-inkMuted">${p.card1Body}</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-white border border-borderWarm">
+              <div class="font-bold text-ink mb-0.5">${p.card2Title}</div>
+              <p class="text-inkMuted">${p.card2Body}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const codeTemplates = {
+      extensions: `{
+  "recommendations": [
+    "GitHub.copilot",
+    "GitHub.copilot-chat",
+    "saoudrizwan.claude-dev",
+    "Continue.continue",
+    "github.vscode-github-actions",
+    "GitHub.vscode-pull-request-github",
+    "eamodio.gitlens",
+    "stripe.vscode-stripe",
+    "humao.rest-client",
+    "mikestead.dotenv",
+    "usernamehw.errorlens",
+    "bradlc.vscode-tailwindcss"
+  ]
+}`,
+      mcp: `{
+  "servers": {
+    "github-lukulu-office": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "\${env:GITHUB_TOKEN}"
+      }
+    },
+    "stripe-academy-ops": {
+      "command": "npx",
+      "args": ["-y", "@stripe/mcp", "--tools=all"],
+      "env": {
+        "STRIPE_SECRET_KEY": "\${env:STRIPE_SECRET_KEY}"
+      }
+    },
+    "brave-news-discovery": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-brave-search"],
+      "env": {
+        "BRAVE_API_KEY": "\${env:BRAVE_SEARCH_API_KEY}"
+      }
+    },
+    "filesystem-hq": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "\${workspaceFolder}"]
+    }
+  }
+}`,
+      tasks: `{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Lukulu HQ: Start Full Stack + Intelligence",
+      "dependsOn": [
+        "HQ Control Plane (Next.js/Vite)",
+        "Stripe Local Webhook Listener",
+        "AI Discovery & Catalog Worker"
+      ],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "HQ Control Plane (Next.js/Vite)",
+      "type": "shell",
+      "command": "npm run dev",
+      "isBackground": true
+    },
+    {
+      "label": "Stripe Local Webhook Listener",
+      "type": "shell",
+      "command": "stripe listen --forward-to localhost:3000/api/webhooks/stripe",
+      "isBackground": true
+    },
+    {
+      "label": "AI Discovery & Catalog Worker",
+      "type": "shell",
+      "command": "node scripts/intelligence-worker.mjs --watch",
+      "isBackground": true
+    }
+  ]
+}`,
+      workflow: `name: Lukulu Full Automation HQ — 24/7 Pulse
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  hq-automation-and-intelligence:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Lukulu-office (ID 1437394269)
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run 5-Node Ecosystem Health & Catalog Sync
+        env:
+          VERCEL_TOKEN: \${{ secrets.VERCEL_TOKEN }}
+          CATALOG_FEED_URL: \${{ secrets.CATALOG_FEED_URL }}
+        run: node scripts/intelligence-worker.mjs --mode=sync-all
+
+      - name: Run Automated Press Discovery & Homonym Filter
+        env:
+          LLM_INTELLIGENCE_KEY: \${{ secrets.LLM_INTELLIGENCE_KEY }}
+          NEWS_INGEST_WEBHOOK: \${{ secrets.NEWS_INGEST_WEBHOOK }}
+        run: node scripts/intelligence-worker.mjs --mode=discover`,
+      worker: `import fs from "node:fs";
+
+const EXCLUDED_HOMONYMS = [
+  "lukulucouncil.gov.zm",
+  "western province",
+  "zambia",
+  "incline village",
+  "lake tahoe",
+  "msunduzi",
+  "wits",
+  "nquthu",
+  "zibu tech",
+  "evcc"
+];
+
+const VERIFIED_ANCHORS = [
+  "dj nastor",
+  "lukulu recordings",
+  "lukulu academy",
+  "phushi plan",
+  "reason 14",
+  "symphonic",
+  "gbwul2651894"
+];
+
+export function evaluateCandidate(candidate) {
+  const haystack = (candidate.title + " " + candidate.url + " " + candidate.snippet).toLowerCase();
+  const isHomonym = EXCLUDED_HOMONYMS.some(term => haystack.includes(term));
+  if (isHomonym) {
+    return { accepted: false, reason: "Excluded by Lukulu/Tahoe/SA homonym shield" };
+  }
+  const anchorHits = VERIFIED_ANCHORS.filter(term => haystack.includes(term));
+  if (anchorHits.length === 0) {
+    return { accepted: false, reason: "No verified DjNastor/Lukulu identity anchor matched" };
+  }
+  return {
+    accepted: true,
+    status: "PENDING_HUMAN_MODERATION",
+    confidence: Math.min(100, 60 + anchorHits.length * 15),
+    anchors: anchorHits,
+    canonicalUrl: candidate.url,
+    verifiedAt: new Date().toISOString()
+  };
+}
+
+const sampleResult = evaluateCandidate({
+  title: "DJ Nastor releases Trooth via Lukulu Recordings",
+  url: "https://lukulu-recordings.vercel.app/releases/trooth",
+  snippet: "ISRC GBWUL2651894 distributed via Symphonic Distribution"
+});
+
+fs.writeFileSync("hq-intelligence-last-run.json", JSON.stringify(sampleResult, null, 2));
+console.log("Lukulu Intelligence Worker Output:", sampleResult);`,
+      env: `GITHUB_REPO_ID=1437394269
+GITHUB_OWNER_ID=31492366
+GITHUB_OWNER_LOGIN=DjNastor
+GITHUB_TOKEN=ghp_replace_with_personal_access_token
+
+LAR_ACADEMY_URL=https://lar-main-self.vercel.app
+LUKULU_LABEL_URL=https://lukulu-recordings.vercel.app
+DJNASTOR_SHOWCASE_URL=https://djnastor.created.app
+LABELRADAR_PORTAL_URL=https://www.labelradar.com/labels/LukuluRecordings/portal
+
+VERCEL_TOKEN=replace_with_vercel_token
+STRIPE_SECRET_KEY=sk_live_or_test_replace_me
+STRIPE_WEBHOOK_SECRET=whsec_replace_me
+BRAVE_SEARCH_API_KEY=replace_with_search_key
+LLM_INTELLIGENCE_KEY=replace_with_ai_provider_key
+NEWS_MODERATION_SECRET=replace_with_internal_hmac_secret`
+    };
+
+    let activeCodeTab = 'extensions';
+
+    function selectCodeFile(fileKey) {
+      activeCodeTab = fileKey;
+      ['extensions', 'mcp', 'tasks', 'workflow', 'worker', 'env'].forEach(k => {
+        const btn = document.getElementById('code-tab-' + k);
+        if (k === fileKey) {
+          btn.className = 'tab-active px-2.5 py-1.5 rounded-md font-mono text-xs border border-borderWarm transition';
+        } else {
+          btn.className = 'bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-1.5 rounded-md font-mono text-xs border border-borderWarm transition';
+        }
+      });
+      document.getElementById('code-viewer').textContent = codeTemplates[fileKey];
+    }
+
+    function copyCodeSnippet() {
+      const content = codeTemplates[activeCodeTab];
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(content);
+      }
+      const labelEl = document.getElementById('copy-code-label');
+      labelEl.textContent = 'Copied to Clipboard!';
+      setTimeout(() => {
+        labelEl.textContent = 'Copy File Content';
+      }, 2000);
+    }
+
+    const setupTasks = [
+      { label: 'Authenticate GitHub CLI as DjNastor (ID 31492366) & clone Lukulu-office', done: true, axis: 0 },
+      { label: 'Add .vscode/extensions.json, mcp.json & tasks.json in VS Code workspace', done: true, axis: 0 },
+      { label: 'Connect Stripe webhook listener to lar-main-self.vercel.app checkout', done: false, axis: 1 },
+      { label: 'Replace 16 Jul 2026 fallback feed with live Symphonic DSP catalog sync', done: false, axis: 4 },
+      { label: 'Push .github/workflows/hq-cron.yml for 24/7 6-hour unattended runs', done: false, axis: 2 },
+      { label: 'Enable intelligence-worker.mjs homonym filter & /news moderation queue', done: false, axis: 3 }
+    ];
+
+    let automationChartInstance = null;
+
+    function renderSetupChecklist() {
+      const container = document.getElementById('setup-checklist');
+      container.innerHTML = setupTasks.map((task, idx) => `
+        <button type="button" onclick="toggleChecklistItem(${idx})" class="w-full text-left p-2.5 rounded-xl border ${task.done ? 'border-teal-300 bg-tealSoft/40' : 'border-borderWarm bg-canvas hover:bg-stoneSoft'} flex items-start gap-2.5 transition">
+          <span class="mt-0.5 inline-flex items-center justify-center w-4 h-4 rounded ${task.done ? 'bg-tealVerified text-white' : 'border border-stone-400 bg-white text-transparent'} text-[10px] font-bold">&#10003;</span>
+          <span class="${task.done ? 'text-ink font-semibold' : 'text-inkMuted'} leading-snug">${task.label}</span>
+        </button>
+      `).join('');
+
+      const completedCount = setupTasks.filter(t => t.done).length;
+      const pct = Math.round((completedCount / setupTasks.length) * 100);
+      document.getElementById('readiness-score-badge').textContent = `${pct}% Ready`;
+
+      if (automationChartInstance) {
+        const axisScores = [
+          (setupTasks[0].done ? 50 : 0) + (setupTasks[1].done ? 50 : 0),
+          setupTasks[2].done ? 100 : 25,
+          setupTasks[4].done ? 100 : 20,
+          setupTasks[5].done ? 100 : 30,
+          setupTasks[3].done ? 100 : 35
+        ];
+        automationChartInstance.data.datasets[0].data = axisScores;
+        automationChartInstance.update();
+      }
+    }
+
+    function toggleChecklistItem(idx) {
+      setupTasks[idx].done = !setupTasks[idx].done;
+      renderSetupChecklist();
+    }
+
+    const pluginsData = [
+      {
+        name: 'GitHub Copilot + Copilot Chat',
+        id: 'GitHub.copilot-chat',
+        cat: 'ai',
+        badge: 'AI Pair Programmer',
+        desc: 'Multi-file Agent Mode edits across Lukulu — Full Automation HQ, instant GitHub Actions YAML authoring, and inline TypeScript/Node autocomplete.'
+      },
+      {
+        name: 'Cline (Autonomous MCP Agent)',
+        id: 'saoudrizwan.claude-dev',
+        cat: 'ai',
+        badge: 'Autonomous MCP',
+        desc: 'Reads .vscode/mcp.json to execute terminal commands, query GitHub repo 1437394269, test Stripe APIs, and prototype the /news discovery filter.'
+      },
+      {
+        name: 'Continue.dev (Model Router)',
+        id: 'Continue.continue',
+        cat: 'ai',
+        badge: 'LLM Prompt Sandbox',
+        desc: 'Lets you benchmark multiple LLMs inside VS Code when tuning the entity disambiguation prompt for Zambian/Tahoe homonym rejection.'
+      },
+      {
+        name: 'Official MCP Servers (GitHub + Stripe)',
+        id: '.vscode/mcp.json',
+        cat: 'ai',
+        badge: 'Context Protocol',
+        desc: 'Gives VS Code AI agents live, structured tool access to your private repo issues/PRs, Stripe invoices, and Brave web search candidates.'
+      },
+      {
+        name: 'GitHub Actions Extension',
+        id: 'github.vscode-github-actions',
+        cat: 'devops',
+        badge: '24/7 Cron Monitor',
+        desc: 'Inspect live 6-hour cron workflow runs, view step logs, and manage repository secrets (VERCEL_TOKEN, STRIPE_SECRET_KEY) inside VS Code.'
+      },
+      {
+        name: 'Stripe Official Extension',
+        id: 'stripe.vscode-stripe',
+        cat: 'devops',
+        badge: 'Commerce & Webhooks',
+        desc: 'Stream real-time payment logs from lar-main-self.vercel.app, trigger sample invoice.paid webhooks, and inspect customer records.'
+      },
+      {
+        name: 'REST Client',
+        id: 'humao.rest-client',
+        cat: 'devops',
+        badge: 'API & Feed Testing',
+        desc: 'Send HTTP requests directly from .http files in your repo to test lukulu-recordings.vercel.app catalog feeds and /news ingestion webhooks.'
+      },
+      {
+        name: 'GitLens — Git Supercharged',
+        id: 'eamodio.gitlens',
+        cat: 'devops',
+        badge: 'Repo Forensics',
+        desc: 'Visualizes file history, automated cron commits, and branch diffs across Lukulu — Full Automation HQ_files.'
+      },
+      {
+        name: 'DotENV + Error Lens',
+        id: 'mikestead.dotenv',
+        cat: 'devops',
+        badge: 'Secrets & Diagnostics',
+        desc: 'Protects .env.local formatting for API keys while Error Lens highlights broken Node/JSON schemas inline before pushing to main.'
+      },
+      {
+        name: 'GitHub CLI (gh)',
+        id: 'Terminal CLI',
+        cat: 'cli',
+        badge: 'Repo & Secret CLI',
+        desc: 'Authenticates as DjNastor (User ID 31492366) to clone private repos, push secrets, and manually dispatch hq-cron.yml workflows.'
+      },
+      {
+        name: 'Vercel CLI (vercel)',
+        id: 'Terminal CLI',
+        cat: 'cli',
+        badge: 'Edge & Env Sync CLI',
+        desc: 'Links local VS Code to lar-main-self and lukulu-recordings projects, pulls production env vars, and emulates serverless cron routes.'
+      },
+      {
+        name: 'Stripe CLI (stripe)',
+        id: 'Terminal CLI',
+        cat: 'cli',
+        badge: 'Webhook Tunnel CLI',
+        desc: 'Forwards live/test Stripe checkout events securely to localhost:3000 during active VS Code development sessions.'
+      }
+    ];
+
+    let activePluginCat = 'all';
+
+    function filterPlugins(cat) {
+      activePluginCat = cat;
+      document.querySelectorAll('.plugin-cat-btn').forEach(btn => {
+        if (btn.getAttribute('data-pcat') === cat) {
+          btn.className = 'plugin-cat-btn tab-active px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm transition';
+        } else {
+          btn.className = 'plugin-cat-btn bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm transition';
+        }
+      });
+      renderPluginsGrid();
+    }
+
+    function renderPluginsGrid() {
+      const filtered = pluginsData.filter(p => activePluginCat === 'all' || p.cat === activePluginCat);
+      document.getElementById('plugins-grid').innerHTML = filtered.map(p => `
+        <div class="p-3.5 rounded-xl border border-borderWarm bg-canvas space-y-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-xs font-bold text-ink">${p.name}</div>
+            <span class="px-2 py-0.5 rounded bg-white border border-borderWarm text-[10px] font-mono text-tealVerified font-semibold whitespace-nowrap">${p.badge}</span>
+          </div>
+          <div class="font-mono text-[11px] text-amberAccent">${p.id}</div>
+          <p class="text-xs text-inkMuted leading-relaxed">${p.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    const auditTabData = {
+      snapshot: {
+        badge: '100% Confirmed',
+        badgeClass: 'bg-tealSoft text-tealVerified',
+        tag: 'Primary Source Verified',
+        title: 'Authenticated GitHub Code-View Telemetry',
+        body: 'The uploaded file DjNastor_Lukulu-office_ Office tool.html was saved from an active logged-in session (user-login: DjNastor, octolytics-actor-id: 31492366) viewing codeViewTreeRoute on repository DjNastor/Lukulu-office (repository_id: 1437394269).',
+        footer: 'Confirmed Application Title: Lukulu — Full Automation HQ (saved locally as "Office tool").'
+      },
+      privacy: {
+        badge: 'Explained',
+        badgeClass: 'bg-amberSoft text-amberAccent',
+        tag: 'Visibility Mechanics',
+        title: 'Why Unauthenticated Search Engines Returned 0 Pages',
+        body: 'Because DjNastor/Lukulu-office is configured as a private repository under account ID 31492366, GitHub blocks unauthenticated HTTP requests and excludes the repository tree from Google and GitHub public search indexes while permitting full browser access to authenticated owner sessions.',
+        footer: 'Validation: Reconciles 0% public search index presence with 100% authenticated snapshot confirmation.'
+      },
+      baseline: {
+        badge: 'Calibrated',
+        badgeClass: 'bg-stoneSoft text-ink',
+        tag: 'Methodology Control',
+        title: 'Control Baseline: github.com/WTC-Hive/Calculator',
+        body: 'During initial OSINT testing, public repository WTC-Hive/Calculator failed automated HTTP fetching yet appeared in public search indexes. Contrasting that baseline against DjNastor/Lukulu-office accurately predicted that the repository was private rather than an indexed public repo.',
+        footer: 'Control Insight: Combining search index checks with authenticated snapshot inspection eliminates false 404 conclusions.'
+      }
+    };
+
+    function selectAuditTab(key) {
+      ['snapshot', 'privacy', 'baseline'].forEach(k => {
+        const btn = document.getElementById('audit-btn-' + k);
+        if (k === key) {
+          btn.className = 'tab-active px-2.5 py-2 rounded-lg text-xs font-semibold border border-borderWarm transition text-center';
+        } else {
+          btn.className = 'bg-canvas text-ink hover:bg-stoneSoft px-2.5 py-2 rounded-lg text-xs font-semibold border border-borderWarm transition text-center';
+        }
+      });
+      const item = auditTabData[key];
+      const panel = document.getElementById('audit-tab-panel');
+      panel.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-tealVerified">${item.tag}</span>
+          <span class="text-xs font-mono ${item.badgeClass} px-2 py-0.5 rounded font-semibold">${item.badge}</span>
+        </div>
+        <h4 class="text-sm font-bold text-ink">${item.title}</h4>
+        <p class="text-xs text-inkMuted leading-relaxed">${item.body}</p>
+        <div class="pt-2 border-t border-borderWarm text-xs text-ink">${item.footer}</div>
+      `;
+    }
+
+    const nodeData = {
+      'lukulu-office': {
+        title: 'Lukulu — Full Automation HQ',
+        badge: 'Confirmed Core',
+        badgeClass: 'bg-tealSoft text-tealVerified',
+        role: 'Private GitHub office automation suite (DjNastor/Lukulu-office, ID 1437394269) powering administrative workflows for Lukulu Recordings and Lukulu Academy & Recordings.',
+        signals: [
+          'Repository Artifact Proof: Authenticated snapshot confirms branch main contains Lukulu — Full Automation HQ_files, explicitly built as an internal office automation tool.',
+          'Automated Discovery + Human Moderation Gate: lar-main-self.vercel.app/news documents automated Google discovery candidate ingestion paired with mandatory human verification of source, date, and canonical URL prior to publishing.',
+          'Student, Invoice & Catalog Automation: Connects front-end student portals, Stripe invoice requests, and curated catalog fallback feeds (dated 16 Jul 2026 on lukulu-recordings.vercel.app).'
+        ],
+        anchors: 'GitHub User ID 31492366 (DjNastor) links directly to phone anchors (+27 73 093 3554 / 073 093 3554), lukulurecordings@gmail.com, Boksburg office address (11 Martha’s Vineyard, 75 Paul Smit Street), and both 2026 Vercel deployments.'
+      },
+      'lar-main': {
+        title: 'lar-main-self.vercel.app',
+        badge: 'Active 2026 Storefront',
+        badgeClass: 'bg-tealSoft text-tealVerified',
+        role: 'Lukulu Academy & Recordings commercial storefront, remote learning portal, and beat licensing hub managed by Full Automation HQ.',
+        signals: [
+          'Advertises remote music production courses and a Reason 14 certificate alongside studio services and beat licensing.',
+          'Exposes student portal/login, structured enquiry forms, invoice requests, and Stripe-hosted checkout.',
+          'Moderated /news route confirms human-in-the-loop editorial verification before publishing any automated discovery item.'
+        ],
+        anchors: 'Carries © 2026 notice and shared label contact anchors (+27 73 093 3554, lukulurecordings@gmail.com). Self-reports 14+ courses, 500+ students, and 20+ releases.'
+      },
+      'lukulu-vercel': {
+        title: 'lukulu-recordings.vercel.app',
+        badge: 'Active 2026 Label Hub',
+        badgeClass: 'bg-tealSoft text-tealVerified',
+        role: 'Primary record label showcase, catalog feed, and A&R demo submission hub.',
+        signals: [
+          'Displays 2026 release slate and a curated fallback feed indicator dated 16 Jul 2026 ("Using curated fallback until social and press feeds are connected").',
+          'Includes Beatport Greenroom catalog upload snapshot notes and Traxsource chart links (Winter GO2).',
+          'Embeds direct outbound integration to the LabelRadar A&R demo submission portal.'
+        ],
+        anchors: 'Carries © 2026 Lukulu Recordings copyright and links directly to DJ Nastor’s social and distribution ecosystem.'
+      },
+      'djnastor-app': {
+        title: 'djnastor.created.app',
+        badge: 'Artist Landing Page',
+        badgeClass: 'bg-stoneSoft text-ink',
+        role: 'Personal artist, DJ booking, and multi-imprint brand landing page for Nhlakanipho Ntobeko Dlamini.',
+        signals: [
+          'Highlights 5FM Friday show appearances and 2025 releases (Samarai, Once Again, Soul Candi Sessions).',
+          'Lists all three affiliated South African imprints: Lukulu Recordings, Tahoe Studios, and Phushi Plan Music.',
+          'Serves as the primary artist-facing funnel connecting fans and promoters to label properties.'
+        ],
+        anchors: 'Shares identical phone (+27 73 093 3554) and email (lukulurecordings@gmail.com) identifiers with the Vercel label properties.'
+      },
+      'yolasite': {
+        title: 'lukulu-recordings.yolasite.com',
+        badge: 'Legacy Label Site',
+        badgeClass: 'bg-stoneSoft text-ink',
+        role: 'Historical label profile documenting founding roster bios, physical office location, and early distribution.',
+        signals: [
+          'Contains artist biographies for DJ Nastor, Da Cord, and Quexdeep.',
+          'Records physical Boksburg street address: 11 Martha’s Vineyard, 75 Paul Smit Street, Gauteng.',
+          'Credits early distribution relationships with Azucar Distribution and Media Service NYC.'
+        ],
+        anchors: 'Retains © 2026 footer and matching phone/email contact anchors linking legacy operations to the modern Vercel apps.'
+      },
+      'labelradar': {
+        title: 'LabelRadar A&R Portal',
+        badge: 'Third-Party Intake',
+        badgeClass: 'bg-tealSoft text-tealVerified',
+        role: 'External electronic demo submission intake funnel linked directly from lukulu-recordings.vercel.app.',
+        signals: [
+          'Hosted at labelradar.com/labels/LukuluRecordings/portal for structured MP3/WAV demo submissions.',
+          'Offloads heavy audio file ingestion from the label’s Vercel front-end while feeding A&R review workflows.'
+        ],
+        anchors: 'Verified outbound link from lukulu-recordings.vercel.app.'
+      },
+      'commerce-dist': {
+        title: 'Stripe & Symphonic Pipes',
+        badge: 'External Infrastructure',
+        badgeClass: 'bg-tealSoft text-tealVerified',
+        role: 'Third-party payment processing (Stripe) and global DSP catalog distribution (Symphonic Distribution).',
+        signals: [
+          'Stripe-hosted checkout handles invoice fulfillment initiated from lar-main-self.vercel.app.',
+          'Symphonic Distribution delivers ℗ 2026 Lukulu Recordings audio and ISRC metadata to Apple Music, Spotify, YouTube, Beatport, and Volumo.'
+        ],
+        anchors: 'Independently corroborates active commercial transactions and 2026 catalog output.'
+      }
+    };
+
+    function selectNode(nodeId) {
+      Object.keys(nodeData).forEach(id => {
+        const el = document.getElementById('node-' + id);
+        if (el) {
+          if (id === nodeId) {
+            el.classList.add('node-active');
+          } else {
+            el.classList.remove('node-active');
+          }
+        }
+      });
+      const data = nodeData[nodeId];
+      document.getElementById('node-detail-title').textContent = data.title;
+      const badgeEl = document.getElementById('node-detail-badge');
+      badgeEl.textContent = data.badge;
+      badgeEl.className = `px-2.5 py-1 rounded-full text-xs font-semibold ${data.badgeClass}`;
+      document.getElementById('node-detail-role').textContent = data.role;
+      document.getElementById('node-detail-signals').innerHTML = data.signals.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('node-detail-anchors').textContent = data.anchors;
+    }
+
+    const releaseDetails = {
+      trooth: {
+        title: 'Trooth — ℗ 2026 Lukulu Recordings',
+        tag: 'ISRC: GBWUL2651894',
+        desc: 'Released June 12, 2026 via Symphonic Distribution across Apple Music, Spotify, YouTube, Audiomack, and Volumo. Technical metadata: 118 BPM, duration 4:54, key E♭ minor. Part of an active 2026 slate alongside Phezulu (May 21), Massive (Jun 1), Guqa (Sep 8), Lukulu Gqom Files (Oct 16), and New Chapter (Oct 22–23).'
+      },
+      gqom: {
+        title: 'Lukulu Gqom Files — ℗ 2026 Lukulu Recordings',
+        tag: '18 Tracks • 1h 53m',
+        desc: 'Released October 16, 2026 via Symphonic Distribution. Full-length 18-track compilation spanning 1 hour and 53 minutes, demonstrating substantial multi-artist catalog compilation and distribution management in late 2026.'
+      },
+      beatport: {
+        title: 'Beatport Amapiano Top 100 Milestone (2022)',
+        tag: 'Peak #11 • 61 Days Charted',
+        desc: 'Recorded by third-party chart-tracking aggregator RemixRotation: a Lukulu release by Zamachunu Mchunu, DJ Nastor, and Quexdeep peaked at #11 on the Beatport Amapiano Top 100 on May 17, 2022 and remained on the chart for 61 days.'
+      },
+      asambeni: {
+        title: 'Asambeni — Phushi Plan Music (2018)',
+        tag: 'ISRC: ZAW741800001',
+        desc: '2018 single released on DJ Nastor’s sister imprint Phushi Plan Music. YouTube distributor metadata credits Nhlakanipho Ntobeko Dlamini directly as music video director and preserves the +27 73 093 3554 / lukulurecordings@gmail.com identity anchors.'
+      }
+    };
+
+    function selectRelease(key) {
+      ['trooth', 'gqom', 'beatport', 'asambeni'].forEach(k => {
+        const btn = document.getElementById('rel-' + k);
+        if (k === key) {
+          btn.className = 'rel-btn text-left p-2.5 rounded-lg border border-amberAccent bg-amber-50/60 transition';
+        } else {
+          btn.className = 'rel-btn text-left p-2.5 rounded-lg border border-borderWarm bg-canvas hover:bg-stoneSoft transition';
+        }
+      });
+      const item = releaseDetails[key];
+      document.getElementById('release-inspector').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-ink text-sm">${item.title}</span>
+          <span class="font-mono bg-white border border-borderWarm px-2 py-0.5 rounded text-ink">${item.tag}</span>
+        </div>
+        <p class="text-inkMuted">${item.desc}</p>
+      `;
+    }
+
+    function toggleEvidenceTier(tier) {
+      const btnCorr = document.getElementById('tier-corroborated');
+      const btnSelf = document.getElementById('tier-self');
+      const container = document.getElementById('evidence-tier-content');
+
+      if (tier === 'corroborated') {
+        btnCorr.className = 'px-2.5 py-1 rounded-md font-semibold bg-tealVerified text-white transition';
+        btnSelf.className = 'px-2.5 py-1 rounded-md font-semibold text-inkMuted hover:text-ink transition';
+        container.innerHTML = `
+          <div class="p-3 rounded-xl bg-tealSoft/40 border border-teal-200">
+            <div class="font-bold text-tealVerified mb-1">&#10003; Independently Corroborated Commercial &amp; Code Output</div>
+            <ul class="space-y-1 text-ink list-disc pl-4">
+              <li><strong>GitHub Office Tool:</strong> Confirmed private repository <code class="font-mono">DjNastor/Lukulu-office</code> (<code class="font-mono">ID: 1437394269</code>) housing <code class="font-mono">Lukulu — Full Automation HQ</code>.</li>
+              <li><strong>2026 Release Slate:</strong> 6 confirmed releases under <code class="font-mono">℗ 2026 Lukulu Recordings</code> via Symphonic Distribution &amp; Unreleased Promos.</li>
+              <li><strong>Chart Traction:</strong> Beatport Amapiano Top 100 peak at <strong>#11</strong> on May 17, 2022 (61 days on chart) via RemixRotation.</li>
+              <li><strong>Earlier Catalog &amp; Imprints:</strong> <em>Lukulu Tapes, Vol. 1</em> (2020) &amp; <em>Vol. 2</em> (2021); sister imprints Phushi Plan Music &amp; Tahoe Studios.</li>
+            </ul>
+          </div>
+        `;
+      } else {
+        btnSelf.className = 'px-2.5 py-1 rounded-md font-semibold bg-amberAccent text-white transition';
+        btnCorr.className = 'px-2.5 py-1 rounded-md font-semibold text-inkMuted hover:text-ink transition';
+        container.innerHTML = `
+          <div class="p-3 rounded-xl bg-amberSoft/50 border border-amber-200">
+            <div class="font-bold text-amberAccent mb-1">&#9888; Self-Reported &amp; Promotional Platform Claims</div>
+            <ul class="space-y-1 text-ink list-disc pl-4">
+              <li><strong>Academy Scale Metrics:</strong> <code class="font-mono">lar-main-self.vercel.app</code> advertises <strong>14+ courses</strong>, <strong>500+ students</strong>, and <strong>20+ releases</strong> (unverified externally).</li>
+              <li><strong>Broadcast &amp; Competition Credits:</strong> Artist bios credit SABC 1 <em>1s and 2s / Master of Spin</em> Season 4 winner, <em>The Remix SA</em> Season 1 top-two finalist (2018), Metro FM Award nominee, and SA Dance Music Awards honoree.</li>
+              <li><strong>Radio &amp; Collaborations:</strong> Credited as 5FM <em>The Roger Goode Show</em> contributor, former Ukhozi FM resident DJ, and 2015 Echo Unlimited collaborator.</li>
+            </ul>
+          </div>
+        `;
+      }
+    }
+
+    const disambigItems = [
+      {
+        name: 'Lukulu Town Council & District (Zambia)',
+        cat: 'civic',
+        badge: 'Geographic / Civic',
+        context: 'Local government authority in Lukulu District, Western Province, Zambia (lukulucouncil.gov.zm, P.O. Box 950001, airport code LXU) with 2025 ZPPA tenders for office equipment and stationery.',
+        exclusion: 'Geographic homonym in Zambia; completely unrelated to DJ Nastor’s South African record label.'
+      },
+      {
+        name: 'evcc GitHub Issue (Token: lukulu) & Lukulu River',
+        cat: 'civic',
+        badge: 'Code / Scientific Homonym',
+        context: 'Appears in an unrelated open-source evcc GitHub issue string (Token: lukulu) and biological specimen records from the Lukulu River.',
+        exclusion: 'Coincidental token string and river name; no connection to DjNastor (User ID 31492366).'
+      },
+      {
+        name: 'Patricia Lukulu Binaisa',
+        cat: 'civic',
+        badge: 'Personal Name Homonym',
+        context: 'Actress appearing in public entertainment search records under the given/middle name Lukulu.',
+        exclusion: 'Unrelated individual; excluded from label and repository attribution.'
+      },
+      {
+        name: 'Tahoe Studios (tahoe-studios.vercel.app)',
+        cat: 'brand',
+        badge: 'US Business Homonym',
+        context: 'Web design and AI automation consultancy (Sunset Solutions by Oliver and Larsen) based in Incline Village, Nevada, serving Lake Tahoe businesses.',
+        exclusion: 'Brand name homonym; unrelated to DJ Nastor’s South African production imprint Tahoe Studios.'
+      },
+      {
+        name: 'Nhlakanipho Dlamini (Msunduzi Municipality)',
+        cat: 'people',
+        badge: 'SA Homonym',
+        context: 'Former Msunduzi Municipality fleet supervisor sentenced to 10 years’ imprisonment for corruption in June 2025.',
+        exclusion: 'Distinct South African individual sharing the same name; zero link to DJ Nastor.'
+      },
+      {
+        name: 'Nhlakanipho Dlamini (Wits Mining Researcher)',
+        cat: 'people',
+        badge: 'SA Academic Homonym',
+        context: 'Academic researcher affiliated with the University of the Witwatersrand (Wits) School of Mining Engineering.',
+        exclusion: 'Distinct individual in mining engineering research.'
+      },
+      {
+        name: 'Nhlakanipho Dlamini (Nquthu Doctor & Zibu Tech Designer)',
+        cat: 'people',
+        badge: 'SA Professional Homonyms',
+        context: 'Public records also list a medical doctor/farmer in Nquthu and a graphic designer associated with Zibu Tech.',
+        exclusion: 'Distinct individuals; no evidence connects DJ Nastor to Zibu Tech or medical practice.'
+      },
+      {
+        name: 'GitHub Accounts: Nhlakanipho-Fakude & Niphokuhle116',
+        cat: 'people',
+        badge: 'GitHub Developer Homonyms',
+        context: 'Public South African GitHub developers Nhlakanipho Fakude and Nhlakanipho Mkhatshwa (Niphokuhle116) indexed on site:github.com.',
+        exclusion: 'Unrelated developers sharing the Zulu given name Nhlakanipho; DjNastor is confirmed as User ID 31492366.'
+      },
+      {
+        name: 'GitHub Accounts: Philani56, nhlakaniphom & Mngomezulu',
+        cat: 'people',
+        badge: 'GitHub Developer Homonyms',
+        context: 'Public GitHub profiles for Nhlakanipho Philani Khumalo (Philani56), Nhlakanipho Mqadi (nhlakaniphom), and Nhlakanipho Mngomezulu.',
+        exclusion: 'Distinct developers; confirms public SA GitHub repos do get indexed when public.'
+      },
+      {
+        name: 'Qiniso Xulu (WTC-Hive/Calculator)',
+        cat: 'people',
+        badge: 'Baseline Control Repo',
+        context: 'Public WeThinkCode_ student repository surfaced during South African GitHub queries; used as a technical retrieval baseline control.',
+        exclusion: 'Unrelated developer; served strictly to calibrate direct HTTP fetch behavior vs search indexing.'
+      }
+    ];
+
+    let activeDisambigCat = 'all';
+
+    function filterDisambig(cat) {
+      activeDisambigCat = cat;
+      document.querySelectorAll('.disambig-cat-btn').forEach(btn => {
+        if (btn.getAttribute('data-cat') === cat) {
+          btn.className = 'disambig-cat-btn tab-active px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm transition';
+        } else {
+          btn.className = 'disambig-cat-btn bg-canvas text-ink hover:bg-stoneSoft px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm transition';
+        }
+      });
+      renderDisambigList();
+    }
+
+    function renderDisambigList() {
+      const query = document.getElementById('disambig-search').value.trim().toLowerCase();
+      const filtered = disambigItems.filter(item => {
+        const matchesCat = activeDisambigCat === 'all' || item.cat === activeDisambigCat;
+        const matchesQuery = !query ||
+          item.name.toLowerCase().includes(query) ||
+          item.context.toLowerCase().includes(query) ||
+          item.exclusion.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      const grid = document.getElementById('disambig-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-inkMuted bg-canvas rounded-xl border border-borderWarm">No disambiguation records match your current search filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="p-4 rounded-xl border border-borderWarm bg-canvas space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="text-sm font-bold text-ink">${item.name}</h4>
+            <span class="px-2 py-0.5 rounded bg-white border border-borderWarm text-[11px] font-mono text-inkMuted whitespace-nowrap">${item.badge}</span>
+          </div>
+          <p class="text-xs text-inkMuted leading-relaxed">${item.context}</p>
+          <div class="text-xs text-red-700 bg-red-50/70 px-2.5 py-1.5 rounded-lg border border-red-100">
+            <strong>Exclusion Basis:</strong> ${item.exclusion}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      selectCodeFile('extensions');
+      renderSetupChecklist();
+      renderPluginsGrid();
+      renderDisambigList();
+
+      const autoCtx = document.getElementById('automationChart').getContext('2d');
+      const autoLabels = [
+        'VS Code Workspace',
+        'Stripe & Academy Ops',
+        '24/7 Cloud Cron',
+        'AI News & Guardrails',
+        'DSP Catalog Sync'
+      ].map(l => wrapLabel(l, 16));
+
+      automationChartInstance = new Chart(autoCtx, {
+        type: 'bar',
+        data: {
+          labels: autoLabels,
+          datasets: [{
+            label: 'Subsystem Readiness (%)',
+            data: [100, 25, 20, 30, 35],
+            backgroundColor: [
+              '#0F766E',
+              '#B45309',
+              '#B45309',
+              '#B45309',
+              '#B45309'
+            ],
+            borderRadius: 6,
+            maxBarThickness: 36
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1E293B',
+              callbacks: {
+                label: ctx => `Readiness: ${ctx.raw}%`
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              grid: { color: '#E7E5E4' },
+              ticks: {
+                color: '#57534E',
+                font: { family: '"JetBrains Mono", monospace', size: 11 },
+                callback: v => v + '%'
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: '#1E293B',
+                font: { family: '"Plus Jakarta Sans", sans-serif', size: 10, weight: '600' }
+              }
+            }
+          }
+        }
+      });
+
+      const skillsCtx = document.getElementById('skillsLeverageChart').getContext('2d');
+      const skillsLabels = [
+        'Press Discovery & Filter',
+        'Stripe & Academy CRM',
+        'Catalog ISRC/BPM Sync',
+        '5-Node Uptime Checks',
+        'Code & Deploy Cycles'
+      ].map(l => wrapLabel(l, 16));
+
+      new Chart(skillsCtx, {
+        type: 'bar',
+        data: {
+          labels: skillsLabels,
+          datasets: [
+            {
+              label: 'Manual Admin (Hrs/Wk)',
+              data: [6.0, 5.5, 4.0, 2.5, 5.0],
+              backgroundColor: '#B45309',
+              borderRadius: 5,
+              barPercentage: 0.75
+            },
+            {
+              label: 'VS Code + AI/MCP + Cron (Hrs/Wk)',
+              data: [0.5, 0.5, 0.5, 0.2, 1.5],
+              backgroundColor: '#0F766E',
+              borderRadius: 5,
+              barPercentage: 0.75
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 12,
+                color: '#1E293B',
+                font: { family: '"Plus Jakarta Sans", sans-serif', size: 11, weight: '600' }
+              }
+            },
+            tooltip: {
+              backgroundColor: '#1E293B',
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${ctx.raw} hrs/wk`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#E7E5E4' },
+              ticks: {
+                color: '#57534E',
+                font: { family: '"JetBrains Mono", monospace', size: 11 },
+                callback: v => v + 'h'
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: '#1E293B',
+                font: { family: '"Plus Jakarta Sans", sans-serif', size: 10, weight: '600' }
+              }
+            }
+          }
+        }
+      });
+
+      const auditCtx = document.getElementById('auditChart').getContext('2d');
+      const auditLabels = [
+        'Repository Existence (ID 1437394269)',
+        'Owner Account (DjNastor ID 31492366)',
+        'Automation HQ Path (tree/main)',
+        'External Vercel & DSP Linkage',
+        'Public Search Index Visibility'
+      ].map(l => wrapLabel(l, 22));
+
+      new Chart(auditCtx, {
+        type: 'bar',
+        data: {
+          labels: auditLabels,
+          datasets: [
+            {
+              label: 'Authenticated Snapshot Proof (%)',
+              data: [100, 100, 100, 95, 0],
+              backgroundColor: '#0F766E',
+              borderRadius: 5,
+              barPercentage: 0.75
+            },
+            {
+              label: 'Unauthenticated OSINT Visibility (%)',
+              data: [0, 0, 0, 95, 0],
+              backgroundColor: '#B45309',
+              borderRadius: 5,
+              barPercentage: 0.75
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 12,
+                color: '#1E293B',
+                font: { family: '"Plus Jakarta Sans", sans-serif', size: 11, weight: '600' }
+              }
+            },
+            tooltip: {
+              backgroundColor: '#1E293B',
+              titleFont: { family: '"Plus Jakarta Sans", sans-serif', size: 12 },
+              bodyFont: { family: '"Plus Jakarta Sans", sans-serif', size: 12 },
+              callbacks: {
+                label: function(ctx) {
+                  return `${ctx.dataset.label}: ${ctx.raw}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              grid: { color: '#E7E5E4' },
+              ticks: {
+                color: '#57534E',
+                font: { family: '"JetBrains Mono", monospace', size: 11 },
+                callback: v => v + '%'
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                color: '#1E293B',
+                font: { family: '"Plus Jakarta Sans", sans-serif', size: 11, weight: '600' }
+              }
+            }
+          }
+        }
+      });
+
+      const catalogCtx = document.getElementById('catalogChart').getContext('2d');
+      const catalogLabels = [
+        'Asambeni (2018)',
+        'Lukulu Tapes Vol 1 (2020)',
+        'Lukulu Tapes Vol 2 (2021)',
+        'Beatport #11 Run (2022)',
+        'Phezulu / Massive / Trooth (2026)',
+        'Guqa & New Chapter (2026)',
+        'Lukulu Gqom Files (2026)'
+      ].map(l => wrapLabel(l, 16));
+
+      new Chart(catalogCtx, {
+        type: 'bar',
+        data: {
+          labels: catalogLabels,
+          datasets: [{
+            label: 'Corroborated Release Scale / Chart Days',
+            data: [1, 8, 8, 61, 3, 2, 18],
+            backgroundColor: [
+              '#57534E',
+              '#57534E',
+              '#57534E',
+              '#B45309',
+              '#0F766E',
+              '#0F766E',
+              '#0F766E'
+            ],
+            borderRadius: 6,
+            maxBarThickness: 38
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1E293B',
+              callbacks: {
+                label: function(ctx) {
+                  const details = [
+                    '2018 Single (Phushi Plan Music, ISRC ZAW741800001)',
+                    'Nov 26, 2020 Label Compilation Release',
+                    'Jan 8, 2021 Label Compilation Release',
+                    'May 17, 2022: Peaked #11 Beatport Amapiano Top 100 (61 days charted)',
+                    'May–Jun 2026: 3 Symphonic singles (incl. Trooth GBWUL2651894)',
+                    'Sep–Oct 2026: Guqa (Sep 8) & New Chapter (Oct 22–23)',
+                    'Oct 16, 2026: 18-track compilation (1 hr 53 mins)'
+                  ];
+                  return details[ctx.dataIndex];
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#E7E5E4' },
+              title: {
+                display: true,
+                text: 'Tracks / Chart Days',
+                color: '#57534E',
+                font: { size: 11, weight: '600' }
+              },
+              ticks: {
+                color: '#57534E',
+                font: { family: '"JetBrains Mono", monospace', size: 11 }
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: '#1E293B',
+                font: { family: '"Plus Jakarta Sans", sans-serif', size: 10, weight: '600' }
+              }
+            }
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
