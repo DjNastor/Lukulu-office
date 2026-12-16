@@ -1,0 +1,8 @@
+{
+  "name": "Lukulu HQ",
+  "description": "The operating workspace for Lukulu Recordings — catalog, rights review scheduler, release planner, royalties, brand deals, social desk, and invite follow-up.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

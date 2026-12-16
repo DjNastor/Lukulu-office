@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lukulu HQ</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_catalog">Catalog</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_forms">Forms</string>
+    <string name="action_add_release">Add release</string>
+    <string name="action_export_backup">Export backup</string>
+    <string name="action_import_backup">Import backup</string>
+    <string name="action_export_ics">Export ICS</string>
+    <string name="action_export_csv">Export CSV</string>
+    <string name="action_generate_schedule">GENERATE REVIEW SCHEDULE →</string>
+    <string name="cd_lukulu_logo">Lukulu Recordings logo</string>
+    <string name="cd_add_release">Add new release or track</string>
+    <string name="cd_export_backup">Export label backup JSON</string>
+    <string name="cd_back">Navigate back</string>
+</resources>
