@@ -18,8 +18,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -44,6 +46,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.example.connections.ConnectionIntentHelper
+import com.example.data.ActiveUrls
 import com.example.data.BrandDealEntity
 import com.example.data.LabelReferenceData
 import com.example.data.RoyaltyStatementEntity
@@ -152,23 +156,44 @@ fun RoyaltiesDealsScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = InkMuted
                             )
-                            Button(
-                                onClick = {
-                                    ShareAndClipboardHelper.copyToClipboard(
-                                        context,
-                                        "Royalty Invoice Email",
-                                        LabelReferenceData.royaltyInvoiceTemplate
-                                    )
-                                },
-                                colors = ButtonDefaults.buttonColors(containerColor = LabelGold, contentColor = Color.Black),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .testTag("copy_royalty_invoice_button")
-                            ) {
-                                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.size(8.dp))
-                                Text("Copy Email: sakhile@contentca.co.za ↗", style = MaterialTheme.typography.labelLarge)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(
+                                    onClick = {
+                                        ConnectionIntentHelper.openEmail(
+                                            context = context,
+                                            to = "sakhile@contentca.co.za",
+                                            subject = "Invoice - MTN Zambia Royalties R0.01 (Mar-Aug 2025)",
+                                            body = LabelReferenceData.royaltyInvoiceTemplate
+                                        )
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = LabelGold, contentColor = Color.Black),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .testTag("send_royalty_email_button")
+                                ) {
+                                    Icon(Icons.Default.Email, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.size(6.dp))
+                                    Text("Email Sakhile ↗", style = MaterialTheme.typography.labelLarge)
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        ShareAndClipboardHelper.copyToClipboard(
+                                            context,
+                                            "Royalty Invoice Email",
+                                            LabelReferenceData.royaltyInvoiceTemplate
+                                        )
+                                    },
+                                    border = BorderStroke(1.dp, BorderStrong),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = InkPrimary),
+                                    modifier = Modifier
+                                        .height(48.dp)
+                                        .testTag("copy_royalty_invoice_button")
+                                ) {
+                                    Icon(Icons.Default.ContentCopy, contentDescription = "Copy template", modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.size(6.dp))
+                                    Text("Copy", style = MaterialTheme.typography.labelLarge)
+                                }
                             }
                         }
                     }
@@ -185,17 +210,54 @@ fun RoyaltiesDealsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("EXPAND BRAND DEALS", style = MaterialTheme.typography.headlineMedium, color = InkPrimary)
-                            Text("nastor@expand.co.za", style = MaterialTheme.typography.labelSmall, color = InkMuted)
+                            Text("warren@expand.co.za • nastor@expand.co.za", style = MaterialTheme.typography.labelSmall, color = InkMuted)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             StatusPill("$deliveredPct% delivered", accentColor = SuccessGreen, backgroundColor = SuccessGreen.copy(alpha = 0.14f))
                             OutlinedButton(
                                 onClick = { showAddDeal = true },
                                 border = BorderStroke(1.dp, BorderStrong),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                modifier = Modifier.height(48.dp)
                             ) {
                                 Icon(Icons.Default.Add, contentDescription = "Add deal", tint = NeonLime, modifier = Modifier.size(16.dp))
                             }
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = { ConnectionIntentHelper.openUrl(context, ActiveUrls.DRIVE_WORKSPACE) },
+                            border = BorderStroke(1.dp, BorderStrong),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonLime),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("open_expand_drive_button")
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.size(4.dp))
+                            Text("10 - Expand Drive ↗", style = MaterialTheme.typography.labelSmall)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                ConnectionIntentHelper.openEmail(
+                                    context = context,
+                                    to = "warren@expand.co.za",
+                                    subject = "Hollard 84 MP3s & Expand Brand Deliverables — DJ Nastor",
+                                    body = "Hi Warren,\n\nSharing the updated permanent Drive folder link for the Hollard 84 MP3s and Expand deliverables:\n${ActiveUrls.DRIVE_WORKSPACE}\n\nBest,\nDJ Nastor\nLukulu Recordings"
+                                )
+                            },
+                            border = BorderStroke(1.dp, BorderStrong),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = InkPrimary),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("email_warren_button")
+                        ) {
+                            Icon(Icons.Default.Email, contentDescription = null, tint = LabelGold, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.size(4.dp))
+                            Text("Email Warren ↗", style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     Spacer(Modifier.height(12.dp))
@@ -214,7 +276,7 @@ fun RoyaltiesDealsScreen(
                                         deal.status.contains("Delivered", true) -> "Delivered"
                                         else -> "Delivered"
                                     }
-                                    onUpsertDeal(deal.copy(status = nextStatus, atRisk = false, actionNote = "Updated in HQ"))
+                                    onUpsertDeal(deal.copy(status = nextStatus, atRisk = false, actionNote = "Synced in HQ"))
                                 }
                         ) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

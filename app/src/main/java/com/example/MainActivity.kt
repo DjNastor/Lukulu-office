@@ -7,7 +7,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,10 +17,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -37,8 +38,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,7 +50,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -56,45 +61,104 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.ai.configureAppCheck
+import com.example.cloud.attemptAutoSignIn
+import com.example.cloud.authStateFlow
+import com.example.cloud.signOutGoogle
 import com.example.ui.ExportShareEvent
+import com.example.ui.IntelligenceViewModel
 import com.example.ui.LukuluViewModel
 import com.example.ui.components.LukuluTopBar
 import com.example.ui.components.ShareAndClipboardHelper
 import com.example.ui.components.TrackEditorDialog
+import com.example.ui.intelligence.IntelligenceSheet
+import com.example.ui.navigation.ApprovalsReportsRoute
 import com.example.ui.navigation.CalendarRoute
 import com.example.ui.navigation.CatalogRoute
 import com.example.ui.navigation.DashboardRoute
 import com.example.ui.navigation.EcosystemHubRoute
 import com.example.ui.navigation.FormsRoute
 import com.example.ui.navigation.InviteFollowUpRoute
+import com.example.ui.navigation.RadioPlugRoute
 import com.example.ui.navigation.ReleasePlannerRoute
 import com.example.ui.navigation.RoyaltiesDealsRoute
 import com.example.ui.navigation.SocialDeskRoute
+import com.example.ui.screens.ApprovalsReportsScreen
+import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.CalendarTasksScreen
 import com.example.ui.screens.CatalogScreen
 import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.EcosystemHubScreen
 import com.example.ui.screens.FormsDeskScreen
 import com.example.ui.screens.InviteFollowUpScreen
+import com.example.ui.screens.RadioPlugScreen
 import com.example.ui.screens.ReleasePlannerScreen
 import com.example.ui.screens.RoyaltiesDealsScreen
 import com.example.ui.screens.SocialDeskScreen
-import com.example.ui.theme.CardSurfaceHigh
 import com.example.ui.theme.InkMuted
 import com.example.ui.theme.InkPrimary
 import com.example.ui.theme.LukuluHQTheme
 import com.example.ui.theme.NeonLime
 import com.example.ui.theme.ObsidianBg
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Configure App Check synchronously with launch intent before Compose/ViewModels/Firebase
+        configureAppCheck(this, intent)
         enableEdgeToEdge()
         val app = application as LukuluApplication
         setContent {
             LukuluHQTheme {
-                val vm: LukuluViewModel = viewModel(factory = LukuluViewModel.Factory(app.repository))
-                LukuluAppRoot(vm)
+                val context = LocalContext.current
+                val scope = rememberCoroutineScope()
+                val credentialManager = remember(context) { CredentialManager.create(context) }
+                val currentUser by Firebase.auth.authStateFlow()
+                    .collectAsStateWithLifecycle(initialValue = Firebase.auth.currentUser)
+
+                LaunchedEffect(Unit) {
+                    if (Firebase.auth.currentUser == null) {
+                        attemptAutoSignIn(
+                            context = context,
+                            credentialManager = credentialManager,
+                            onAuthSuccess = {},
+                            onUnauthenticated = {},
+                            scope = scope
+                        )
+                    }
+                }
+
+                val activeUser = currentUser
+                if (activeUser == null) {
+                    AuthScreen(onAuthSuccess = {})
+                } else {
+                    key(activeUser.uid) {
+                        val vm: LukuluViewModel = viewModel(
+                            key = activeUser.uid,
+                            factory = LukuluViewModel.Factory(
+                                repository = app.repository,
+                                cloudRepository = app.cloudRepository,
+                                aiService = app.aiService,
+                                currentUserId = activeUser.uid,
+                                currentUserEmail = activeUser.email.orEmpty()
+                            )
+                        )
+                        val aiVm: IntelligenceViewModel = viewModel(
+                            key = "ai_${activeUser.uid}",
+                            factory = IntelligenceViewModel.Factory(app.repository, app.aiService)
+                        )
+                        LukuluAppRoot(
+                            viewModel = vm,
+                            intelligenceViewModel = aiVm,
+                            userEmail = activeUser.email.orEmpty(),
+                            onSignOut = {
+                                signOutGoogle(credentialManager, scope)
+                            }
+                        )
+                    }
+                }
             }
         }
     }
@@ -108,7 +172,12 @@ private data class TopLevelTab(
 )
 
 @Composable
-private fun LukuluAppRoot(viewModel: LukuluViewModel) {
+private fun LukuluAppRoot(
+    viewModel: LukuluViewModel,
+    intelligenceViewModel: IntelligenceViewModel,
+    userEmail: String,
+    onSignOut: () -> Unit
+) {
     val context = LocalContext.current
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -126,7 +195,15 @@ private fun LukuluAppRoot(viewModel: LukuluViewModel) {
     val brandDeals by viewModel.brandDeals.collectAsStateWithLifecycle()
     val socialPosts by viewModel.socialPosts.collectAsStateWithLifecycle()
     val royaltyStatements by viewModel.royaltyStatements.collectAsStateWithLifecycle()
+    val radioPitches by viewModel.radioPitches.collectAsStateWithLifecycle()
+    val approvals by viewModel.approvals.collectAsStateWithLifecycle()
+    val integrations by viewModel.integrations.collectAsStateWithLifecycle()
     val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val cloudSyncStatus by viewModel.cloudSyncStatus.collectAsStateWithLifecycle()
+    val gitHubSync by viewModel.gitHubSync.collectAsStateWithLifecycle()
+    val isCheckingConnections by viewModel.isCheckingConnections.collectAsStateWithLifecycle()
+    val aiDraftBusy by viewModel.aiDraftBusy.collectAsStateWithLifecycle()
+    val opsBriefState by viewModel.opsBriefState.collectAsStateWithLifecycle()
 
     val catalogSearch by viewModel.catalogSearch.collectAsStateWithLifecycle()
     val catalogStage by viewModel.catalogStageFilter.collectAsStateWithLifecycle()
@@ -134,6 +211,21 @@ private fun LukuluAppRoot(viewModel: LukuluViewModel) {
     val taskSearch by viewModel.taskSearch.collectAsStateWithLifecycle()
     val taskStatus by viewModel.taskStatusFilter.collectAsStateWithLifecycle()
     val taskOrg by viewModel.taskOrgFilter.collectAsStateWithLifecycle()
+
+    val sheetOpen by intelligenceViewModel.sheetOpen.collectAsStateWithLifecycle()
+    val activeAiMode by intelligenceViewModel.activeMode.collectAsStateWithLifecycle()
+    val aiContextHint by intelligenceViewModel.contextHint.collectAsStateWithLifecycle()
+    val matchQuery by intelligenceViewModel.matchQuery.collectAsStateWithLifecycle()
+    val matchScope by intelligenceViewModel.matchScope.collectAsStateWithLifecycle()
+    val attachedBitmap by intelligenceViewModel.attachedBitmap.collectAsStateWithLifecycle()
+    val matchState by intelligenceViewModel.matchState.collectAsStateWithLifecycle()
+    val researchCategory by intelligenceViewModel.researchCategory.collectAsStateWithLifecycle()
+    val researchPrompt by intelligenceViewModel.researchPrompt.collectAsStateWithLifecycle()
+    val researchState by intelligenceViewModel.researchState.collectAsStateWithLifecycle()
+    val savedReports by intelligenceViewModel.savedReports.collectAsStateWithLifecycle()
+    val selectedBatch by intelligenceViewModel.selectedBatch.collectAsStateWithLifecycle()
+    val decideState by intelligenceViewModel.decideState.collectAsStateWithLifecycle()
+    val savedAudits by intelligenceViewModel.savedAudits.collectAsStateWithLifecycle()
 
     var showQuickAddRelease by remember { mutableStateOf(false) }
 
@@ -149,6 +241,18 @@ private fun LukuluAppRoot(viewModel: LukuluViewModel) {
         }
     }
 
+    val csvPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+            }.getOrNull()?.let { raw ->
+                viewModel.importTracksCsv(raw)
+            } ?: Toast.makeText(context, "Unable to read selected CSV file", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     LaunchedEffect(Unit) {
         viewModel.exportEvents.collect { evt ->
             when (evt) {
@@ -159,6 +263,12 @@ private fun LukuluAppRoot(viewModel: LukuluViewModel) {
                     snackbarHostState.showSnackbar(evt.text)
                 }
             }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        intelligenceViewModel.statusMessages.collect { msg ->
+            snackbarHostState.showSnackbar(msg)
         }
     }
 
@@ -176,11 +286,13 @@ private fun LukuluAppRoot(viewModel: LukuluViewModel) {
     } ?: true
 
     val screenTitle = when {
+        destination?.hasRoute<RadioPlugRoute>() == true -> "Radio Plug"
+        destination?.hasRoute<ApprovalsReportsRoute>() == true -> "Approvals & Reports"
         destination?.hasRoute<ReleasePlannerRoute>() == true -> "Release Planner"
         destination?.hasRoute<SocialDeskRoute>() == true -> "Social Desk"
         destination?.hasRoute<InviteFollowUpRoute>() == true -> "Invite Follow-Up"
         destination?.hasRoute<RoyaltiesDealsRoute>() == true -> "Royalties & Deals"
-        destination?.hasRoute<EcosystemHubRoute>() == true -> "Label Directory"
+        destination?.hasRoute<EcosystemHubRoute>() == true -> "Active Connections"
         else -> "LUKULU HQ"
     }
 
@@ -194,10 +306,37 @@ private fun LukuluAppRoot(viewModel: LukuluViewModel) {
         }
     }
 
+    val routeLabel = when {
+        destination?.hasRoute<CatalogRoute>() == true -> "Catalog ($trackCount tracks)"
+        destination?.hasRoute<CalendarRoute>() == true -> "Calendar ($openTaskCount open)"
+        destination?.hasRoute<FormsRoute>() == true -> "Forms & PRO Splits"
+        destination?.hasRoute<RadioPlugRoute>() == true -> "Radio Plug (${radioPitches.size} pitches)"
+        destination?.hasRoute<ApprovalsReportsRoute>() == true -> "Approvals & Reports"
+        destination?.hasRoute<ReleasePlannerRoute>() == true -> "Release Planner"
+        destination?.hasRoute<SocialDeskRoute>() == true -> "Social Desk"
+        destination?.hasRoute<InviteFollowUpRoute>() == true -> "Invite Follow-Up"
+        destination?.hasRoute<RoyaltiesDealsRoute>() == true -> "Royalties & Deals"
+        destination?.hasRoute<EcosystemHubRoute>() == true -> "Active Connections & Directory"
+        else -> "Mission Control HQ"
+    }
+
     Scaffold(
         containerColor = ObsidianBg,
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { intelligenceViewModel.openLauncher(routeLabel) },
+                containerColor = NeonLime,
+                contentColor = Color.Black,
+                modifier = Modifier.testTag("intelligence_fab")
+            ) {
+                Icon(
+                    imageVector = Icons.Default.AutoAwesome,
+                    contentDescription = stringResource(R.string.cd_open_intelligence)
+                )
+            }
+        },
         topBar = {
             LukuluTopBar(
                 currentTitle = screenTitle,
@@ -210,13 +349,16 @@ private fun LukuluAppRoot(viewModel: LukuluViewModel) {
                         "Catalog" -> navigateTopLevel(CatalogRoute)
                         "Calendar & Tasks" -> navigateTopLevel(CalendarRoute)
                         "Forms & Splits" -> navigateTopLevel(FormsRoute)
+                        "Radio Plug" -> navController.navigate(RadioPlugRoute)
+                        "Approvals & Reports" -> navController.navigate(ApprovalsReportsRoute)
                         "Release Planner" -> navController.navigate(ReleasePlannerRoute)
                         "Social Desk" -> navController.navigate(SocialDeskRoute)
                         "Invite Follow-Up" -> navController.navigate(InviteFollowUpRoute)
                         "Royalties & Deals" -> navController.navigate(RoyaltiesDealsRoute)
-                        "Label Directory & OSINT" -> navController.navigate(EcosystemHubRoute)
+                        "Active Connections & Directory" -> navController.navigate(EcosystemHubRoute)
                     }
-                }
+                },
+                onSignOut = onSignOut
             )
         },
         bottomBar = {
@@ -233,7 +375,7 @@ private fun LukuluAppRoot(viewModel: LukuluViewModel) {
                             icon = { Icon(tab.icon, contentDescription = tab.label) },
                             label = {
                                 Text(
-                                    text = if (tab.route == CatalogRoute && trackCount > 0) "Catalog" else tab.label,
+                                    text = tab.label,
                                     style = MaterialTheme.typography.labelSmall
                                 )
                             },
@@ -302,27 +444,33 @@ private fun LukuluAppRoot(viewModel: LukuluViewModel) {
                             DashboardScreen(
                                 trackCount = trackCount,
                                 openTaskCount = openTaskCount,
+                                pendingApprovalCount = approvals.count { it.status == "Pending" },
+                                radioPitchCount = radioPitches.size,
                                 openTasksPreview = openTasksPreview,
                                 profile = profile,
+                                userEmail = userEmail,
+                                cloudSyncStatus = cloudSyncStatus,
                                 onAddReleaseClick = { showQuickAddRelease = true },
                                 onGenerateSchedule = { orgs, freq, start, end ->
                                     viewModel.generateReviewSchedule(orgs, freq, start, end)
                                 },
                                 onToggleTask = { viewModel.toggleTask(it) },
                                 onExportIcs = { viewModel.exportTasksIcs() },
+                                onOpenRadioPlug = { navController.navigate(RadioPlugRoute) },
+                                onOpenApprovalsReports = { navController.navigate(ApprovalsReportsRoute) },
                                 onOpenForms = { navigateTopLevel(FormsRoute) },
                                 onOpenCalendar = { navigateTopLevel(CalendarRoute) },
                                 onOpenReleasePlanner = { navController.navigate(ReleasePlannerRoute) },
                                 onOpenSocialDesk = { navController.navigate(SocialDeskRoute) },
                                 onOpenInviteFollowUp = { navController.navigate(InviteFollowUpRoute) },
                                 onOpenRoyaltiesDeals = { navController.navigate(RoyaltiesDealsRoute) },
-                                onOpenEcosystemHub = { navController.navigate(EcosystemHubRoute) },
-                                onExportBackup = { viewModel.exportFullBackup() }
+                                onOpenEcosystemHub = { navController.navigate(EcosystemHubRoute) }
                             )
                         }
                         composable<CatalogRoute> {
                             CatalogScreen(
                                 totalCount = trackCount,
+                                allTracks = tracks,
                                 tracks = filteredTracks,
                                 searchQuery = catalogSearch,
                                 stageFilter = catalogStage,
@@ -330,6 +478,11 @@ private fun LukuluAppRoot(viewModel: LukuluViewModel) {
                                 onSearchChange = { viewModel.catalogSearch.value = it },
                                 onStageFilterChange = { viewModel.catalogStageFilter.value = it },
                                 onMissingOnlyToggle = { viewModel.catalogMissingOnly.value = !catalogMissing },
+                                onImportCsvClick = {
+                                    csvPicker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain"))
+                                },
+                                onExportCsvClick = { viewModel.exportTracksCsv() },
+                                onAiMatchClick = { intelligenceViewModel.openLauncher("Catalog ($trackCount tracks)") },
                                 onSaveTrack = { id, t, a, isrc, upc, genre, date, stage ->
                                     viewModel.saveTrack(id, t, a, isrc, upc, genre, date, stage)
                                 },
@@ -361,7 +514,34 @@ private fun LukuluAppRoot(viewModel: LukuluViewModel) {
                                 parseSplits = { viewModel.parseSplits(it) },
                                 parseRegistrations = { viewModel.parseRegistrations(it) },
                                 onSaveSplitsAndRegs = { tr, sp, reg -> viewModel.saveTrackSplitsAndRegistrations(tr, sp, reg) },
-                                onToggleChecklistItem = { viewModel.toggleChecklistItem(it) }
+                                onToggleChecklistItem = { viewModel.toggleChecklistItem(it) },
+                                onLogApproval = { title, area ->
+                                    viewModel.addApproval(title, area, "DJ Nastor", "")
+                                }
+                            )
+                        }
+                        composable<RadioPlugRoute> {
+                            RadioPlugScreen(
+                                pitches = radioPitches,
+                                aiBusy = aiDraftBusy,
+                                onUpsertPitch = { id, tr, out, em, st, dt, nt ->
+                                    viewModel.upsertRadioPitch(id, tr, out, em, st, dt, nt)
+                                },
+                                onUpdateStatus = { pitch, st -> viewModel.updateRadioPitchStatus(pitch, st) },
+                                onDeletePitch = { viewModel.deleteRadioPitch(it) },
+                                onAiDraftPitch = { pitch, cb -> viewModel.draftRadioPitchWithAi(pitch, cb) }
+                            )
+                        }
+                        composable<ApprovalsReportsRoute> {
+                            ApprovalsReportsScreen(
+                                approvals = approvals,
+                                tracks = tracks,
+                                radioPitches = radioPitches,
+                                opsBriefState = opsBriefState,
+                                onAddApproval = { t, a, o, d -> viewModel.addApproval(t, a, o, d) },
+                                onUpdateApprovalStatus = { item, st -> viewModel.updateApprovalStatus(item, st) },
+                                onDeleteApproval = { viewModel.deleteApproval(it) },
+                                onGenerateOpsBrief = { viewModel.generateOpsBriefWithAi() }
                             )
                         }
                         composable<ReleasePlannerRoute> {
@@ -370,8 +550,10 @@ private fun LukuluAppRoot(viewModel: LukuluViewModel) {
                         composable<SocialDeskRoute> {
                             SocialDeskScreen(
                                 posts = socialPosts,
+                                aiBusy = aiDraftBusy,
                                 onTogglePost = { viewModel.toggleSocialPost(it) },
-                                onAddPost = { d, p, f, t, c, v -> viewModel.addSocialPost(d, p, f, t, c, v) }
+                                onAddPost = { d, p, f, t, c, v -> viewModel.addSocialPost(d, p, f, t, c, v) },
+                                onAiRewritePost = { post, cb -> viewModel.draftSocialCopyWithAi(post, cb) }
                             )
                         }
                         composable<InviteFollowUpRoute> {
@@ -397,11 +579,20 @@ private fun LukuluAppRoot(viewModel: LukuluViewModel) {
                                 profile = profile,
                                 trackCount = trackCount,
                                 openTaskCount = openTaskCount,
+                                userEmail = userEmail,
+                                cloudSyncStatus = cloudSyncStatus,
+                                integrations = integrations,
+                                gitHubSync = gitHubSync,
+                                isCheckingConnections = isCheckingConnections,
                                 onToggleAutoCreate = { viewModel.toggleAutoCreate(it) },
                                 onExportBackup = { viewModel.exportFullBackup() },
                                 onImportBackupClick = {
                                     backupPicker.launch(arrayOf("application/json", "text/plain"))
-                                }
+                                },
+                                onVerifyAllConnections = { viewModel.verifyAllConnections() },
+                                onVerifySingleConnection = { viewModel.verifySingleConnection(it) },
+                                onSyncGitHub = { viewModel.syncGitHubRepo() },
+                                onSignOut = onSignOut
                             )
                         }
                     }
@@ -413,11 +604,62 @@ private fun LukuluAppRoot(viewModel: LukuluViewModel) {
     if (showQuickAddRelease) {
         TrackEditorDialog(
             initialTrack = null,
+            existingTracks = tracks,
             onDismiss = { showQuickAddRelease = false },
             onSave = { title, artist, isrc, upc, genre, date, stage ->
                 viewModel.saveTrack(null, title, artist, isrc, upc, genre, date, stage)
                 showQuickAddRelease = false
             }
+        )
+    }
+
+    if (sheetOpen) {
+        IntelligenceSheet(
+            contextHint = aiContextHint,
+            activeMode = activeAiMode,
+            matchQuery = matchQuery,
+            matchScope = matchScope,
+            attachedBitmap = attachedBitmap,
+            matchState = matchState,
+            researchCategory = researchCategory,
+            researchPrompt = researchPrompt,
+            researchState = researchState,
+            savedReports = savedReports,
+            selectedBatch = selectedBatch,
+            decideState = decideState,
+            savedAudits = savedAudits,
+            parseCitations = { intelligenceViewModel.parseCitations(it) },
+            onDismiss = { intelligenceViewModel.closeLauncher() },
+            onSelectMode = { intelligenceViewModel.selectMode(it) },
+            onMatchQueryChange = { intelligenceViewModel.matchQuery.value = it },
+            onMatchScopeChange = { intelligenceViewModel.matchScope.value = it },
+            onAttachImage = { intelligenceViewModel.attachImageUri(context, it) },
+            onClearAttachment = { intelligenceViewModel.clearAttachment() },
+            onRunMatch = { intelligenceViewModel.runSmartMatch() },
+            onJumpToMatch = { hit ->
+                intelligenceViewModel.closeLauncher()
+                when (hit.entityType) {
+                    "track" -> {
+                        viewModel.catalogSearch.value = hit.title
+                        navigateTopLevel(CatalogRoute)
+                    }
+                    "deal" -> navController.navigate(RoyaltiesDealsRoute)
+                    "invite" -> navController.navigate(InviteFollowUpRoute)
+                    "contact" -> navController.navigate(EcosystemHubRoute)
+                    "task" -> {
+                        viewModel.taskSearch.value = hit.title
+                        navigateTopLevel(CalendarRoute)
+                    }
+                }
+            },
+            onSelectResearchPreset = { intelligenceViewModel.selectResearchPreset(it) },
+            onResearchPromptChange = { intelligenceViewModel.researchPrompt.value = it },
+            onStartResearch = { intelligenceViewModel.startDeepResearch() },
+            onOpenSavedReport = { intelligenceViewModel.openSavedReport(it) },
+            onDeleteSavedReport = { intelligenceViewModel.deleteResearchReport(it) },
+            onCreateTaskFromReport = { intelligenceViewModel.createTaskFromResearch(it) },
+            onRunDecisionBatch = { intelligenceViewModel.runDecisionBatch(it) },
+            onApplyDecisionAudit = { intelligenceViewModel.applyDecisionAudit(it) }
         )
     }
 }

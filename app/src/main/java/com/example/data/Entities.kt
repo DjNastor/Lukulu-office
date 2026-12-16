@@ -104,3 +104,83 @@ data class WorkspaceProfileEntity(
     val selectedOrgsCsv: String = "SAMRO Work,CAPASSO",
     val checklistCsv: String = "true,false,false,false,false"
 )
+
+@Entity(
+    tableName = "semantic_index",
+    indices = [Index(value = ["entityType"])]
+)
+data class SemanticIndexEntity(
+    @PrimaryKey val key: String,
+    val entityType: String,
+    val entityId: String,
+    val displayTitle: String,
+    val subtitle: String,
+    val searchableText: String,
+    val vectorCsv: String,
+    val contentHash: Int
+)
+
+@Entity(tableName = "research_reports")
+data class ResearchReportEntity(
+    @PrimaryKey val id: String,
+    val topic: String,
+    val category: String,
+    val status: String,
+    val summaryMarkdown: String,
+    val citationsJson: String = "[]",
+    val queriesJson: String = "[]",
+    val createdAtEpochMs: Long
+)
+
+@Entity(
+    tableName = "decision_audits",
+    indices = [Index(value = ["batchType"])]
+)
+data class DecisionAuditEntity(
+    @PrimaryKey val id: String,
+    val batchType: String,
+    val targetId: String,
+    val targetTitle: String,
+    val score: Int,
+    val verdict: String,
+    val rationale: String,
+    val recommendedAction: String,
+    val applied: Boolean = false,
+    val createdAtEpochMs: Long
+)
+
+@Entity(tableName = "radio_pitches")
+data class RadioPitchEntity(
+    @PrimaryKey val id: String,
+    val track: String,
+    val outlet: String,
+    val recipientEmail: String,
+    val status: String,
+    val followUpDate: String,
+    val notes: String = ""
+)
+
+@Entity(tableName = "approvals")
+data class ApprovalItemEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val area: String,
+    val owner: String,
+    val dueDate: String,
+    val status: String
+)
+
+@Entity(tableName = "integrations")
+data class IntegrationConnectionEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val category: String,
+    val summary: String,
+    val endpointUrl: String,
+    val actionType: String,
+    val targetHandle: String,
+    val status: String,
+    val latencyMs: Int = 0,
+    val lastCheckedIso: String = "",
+    val liveDetail: String = ""
+)

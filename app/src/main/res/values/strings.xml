@@ -15,4 +15,11 @@
     <string name="cd_add_release">Add new release or track</string>
     <string name="cd_export_backup">Export label backup JSON</string>
     <string name="cd_back">Navigate back</string>
+    <string name="cd_open_intelligence">Open Lukulu Intelligence Suite</string>
+    <string name="cd_attach_image">Attach reference cover art image</string>
+    <string name="cd_clear_attachment">Remove attached image</string>
+    <string name="ai_suite_title">LUKULU INTELLIGENCE</string>
+    <string name="ai_mode_match">Smart Match</string>
+    <string name="ai_mode_research">Deep Research</string>
+    <string name="ai_mode_decide">Score &amp; Decide</string>
 </resources>

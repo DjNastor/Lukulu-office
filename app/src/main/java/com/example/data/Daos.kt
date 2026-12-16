@@ -111,6 +111,9 @@ interface BrandDealDao {
     @Query("SELECT * FROM brand_deals ORDER BY atRisk DESC, brand ASC")
     fun observeAll(): Flow<List<BrandDealEntity>>
 
+    @Query("SELECT * FROM brand_deals ORDER BY atRisk DESC, brand ASC")
+    suspend fun getAllSnapshot(): List<BrandDealEntity>
+
     @Query("SELECT COUNT(*) FROM brand_deals")
     suspend fun count(): Int
 
@@ -170,4 +173,109 @@ interface WorkspaceProfileDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(profile: WorkspaceProfileEntity)
+}
+
+@Dao
+interface SemanticIndexDao {
+    @Query("SELECT * FROM semantic_index")
+    suspend fun getAllSnapshot(): List<SemanticIndexEntity>
+
+    @Query("SELECT * FROM semantic_index WHERE entityType IN (:types)")
+    suspend fun getByTypesSnapshot(types: List<String>): List<SemanticIndexEntity>
+
+    @Query("SELECT COUNT(*) FROM semantic_index")
+    suspend fun count(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(items: List<SemanticIndexEntity>)
+
+    @Query("DELETE FROM semantic_index")
+    suspend fun clearAll()
+}
+
+@Dao
+interface ResearchReportDao {
+    @Query("SELECT * FROM research_reports ORDER BY createdAtEpochMs DESC")
+    fun observeAll(): Flow<List<ResearchReportEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(report: ResearchReportEntity)
+
+    @Query("DELETE FROM research_reports WHERE id = :id")
+    suspend fun deleteById(id: String)
+}
+
+@Dao
+interface DecisionAuditDao {
+    @Query("SELECT * FROM decision_audits ORDER BY createdAtEpochMs DESC, score ASC")
+    fun observeAll(): Flow<List<DecisionAuditEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(items: List<DecisionAuditEntity>)
+
+    @Query("UPDATE decision_audits SET applied = 1 WHERE id = :id")
+    suspend fun markApplied(id: String)
+
+    @Query("DELETE FROM decision_audits WHERE batchType = :batchType")
+    suspend fun clearBatch(batchType: String)
+}
+
+@Dao
+interface RadioPitchDao {
+    @Query("SELECT * FROM radio_pitches ORDER BY followUpDate ASC, track ASC")
+    fun observeAll(): Flow<List<RadioPitchEntity>>
+
+    @Query("SELECT COUNT(*) FROM radio_pitches")
+    suspend fun count(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(items: List<RadioPitchEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(item: RadioPitchEntity)
+
+    @Query("UPDATE radio_pitches SET status = :status WHERE id = :id")
+    suspend fun updateStatus(id: String, status: String)
+
+    @Query("DELETE FROM radio_pitches WHERE id = :id")
+    suspend fun deleteById(id: String)
+}
+
+@Dao
+interface ApprovalDao {
+    @Query("SELECT * FROM approvals ORDER BY CASE WHEN status = 'Pending' THEN 0 ELSE 1 END, dueDate ASC")
+    fun observeAll(): Flow<List<ApprovalItemEntity>>
+
+    @Query("SELECT COUNT(*) FROM approvals")
+    suspend fun count(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(items: List<ApprovalItemEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(item: ApprovalItemEntity)
+
+    @Query("UPDATE approvals SET status = :status WHERE id = :id")
+    suspend fun updateStatus(id: String, status: String)
+
+    @Query("DELETE FROM approvals WHERE id = :id")
+    suspend fun deleteById(id: String)
+}
+
+@Dao
+interface IntegrationConnectionDao {
+    @Query("SELECT * FROM integrations ORDER BY category ASC, name ASC")
+    fun observeAll(): Flow<List<IntegrationConnectionEntity>>
+
+    @Query("SELECT * FROM integrations")
+    suspend fun getAllSnapshot(): List<IntegrationConnectionEntity>
+
+    @Query("SELECT COUNT(*) FROM integrations")
+    suspend fun count(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(items: List<IntegrationConnectionEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(item: IntegrationConnectionEntity)
 }

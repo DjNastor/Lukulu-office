@@ -46,11 +46,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.example.connections.ConnectionIntentHelper
 import com.example.data.TaskEntity
 import com.example.ui.components.LukuluGlassCard
 import com.example.ui.components.SelectablePill
@@ -84,6 +86,7 @@ fun CalendarTasksScreen(
     onMarkBatchDone: (List<String>) -> Unit,
     onExportIcs: () -> Unit
 ) {
+    val context = LocalContext.current
     var showAddTaskDialog by remember { mutableStateOf(false) }
     val statusOptions = listOf("Open", "Done", "All")
     val orgOptions = listOf("All", "SAMRO Work", "CAPASSO", "SAMPRA", "Metadata", "Splits")
@@ -259,6 +262,22 @@ fun CalendarTasksScreen(
                                         color = InkMuted
                                     )
                                 }
+                            }
+                            IconButton(
+                                onClick = {
+                                    ConnectionIntentHelper.insertCalendarEvent(
+                                        context = context,
+                                        title = task.title,
+                                        description = "${task.organization} • ${task.notes}",
+                                        isoDate = task.date
+                                    )
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CalendarMonth,
+                                    contentDescription = "Add to Google Calendar",
+                                    tint = LabelGold
+                                )
                             }
                             IconButton(
                                 onClick = { onDeleteTask(task.id) },

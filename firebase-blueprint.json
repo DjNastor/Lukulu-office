@@ -1,0 +1,111 @@
+{
+  "entities": {
+    "WorkspaceProfileCloud": {
+      "title": "WorkspaceProfileCloud",
+      "description": "Cloud-synced workspace settings and sprint preferences for Lukulu HQ.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "labelName": { "type": "string", "description": "Label display name." },
+        "ownerEmail": { "type": "string", "description": "Owner Google account email." },
+        "autoCreate": { "type": "boolean", "description": "Auto-create missing metadata tasks toggle." },
+        "plannedRatePerDay": { "type": "integer", "description": "Calculated daily review rate." },
+        "frequency": { "type": "string", "description": "Sprint cadence (Daily or Weekdays)." },
+        "selectedOrgsCsv": { "type": "string", "description": "Comma-separated PRO organizations." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "labelName", "autoCreate", "frequency", "createdAt", "updatedAt"]
+    },
+    "RadioPitchCloud": {
+      "title": "RadioPitchCloud",
+      "description": "Cloud-synced radio and curator pitch item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "track": { "type": "string" },
+        "outlet": { "type": "string" },
+        "recipientEmail": { "type": "string" },
+        "status": { "type": "string", "enum": ["Draft", "QC pending", "Approved to send", "Sent", "Replied"] },
+        "followUpDate": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "track", "outlet", "status", "createdAt", "updatedAt"]
+    },
+    "ApprovalCloud": {
+      "title": "ApprovalCloud",
+      "description": "Cloud-synced release or deal approval item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "area": { "type": "string" },
+        "owner": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "area", "owner", "status", "createdAt", "updatedAt"]
+    },
+    "BrandDealCloud": {
+      "title": "BrandDealCloud",
+      "description": "Cloud-synced Expand and brand sync deal item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "brand": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string" },
+        "actionNote": { "type": "string" },
+        "atRiskFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "brand", "status", "atRiskFlag", "createdAt", "updatedAt"]
+    },
+    "TrackCloud": {
+      "title": "TrackCloud",
+      "description": "Cloud-synced catalog highlight or newly created/updated release.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "artist": { "type": "string" },
+        "isrc": { "type": "string" },
+        "upc": { "type": "string" },
+        "genre": { "type": "string" },
+        "releaseDate": { "type": "string" },
+        "stage": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "stage", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/WorkspaceProfileCloud" },
+      "description": "Per-user workspace automation preferences."
+    },
+    "/users/{userId}/radioPitches/{pitchId}": {
+      "schema": { "$ref": "#/entities/RadioPitchCloud" },
+      "description": "Per-user radio & curator pitch workflow."
+    },
+    "/users/{userId}/approvals/{approvalId}": {
+      "schema": { "$ref": "#/entities/ApprovalCloud" },
+      "description": "Per-user release, rights, and brand approval log."
+    },
+    "/users/{userId}/brandDeals/{dealId}": {
+      "schema": { "$ref": "#/entities/BrandDealCloud" },
+      "description": "Per-user brand sync deal pipeline."
+    },
+    "/users/{userId}/tracks/{trackId}": {
+      "schema": { "$ref": "#/entities/TrackCloud" },
+      "description": "Per-user cloud-synced track updates and new releases."
+    }
+  }
+}

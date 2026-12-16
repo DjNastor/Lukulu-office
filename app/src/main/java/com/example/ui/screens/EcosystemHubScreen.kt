@@ -18,13 +18,23 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -37,34 +47,67 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.connections.ConnectionIntentHelper
+import com.example.connections.GitHubSyncResult
+import com.example.data.ActiveUrls
+import com.example.data.IntegrationConnectionEntity
 import com.example.data.LabelReferenceData
 import com.example.data.WorkspaceProfileEntity
+import com.example.ui.CloudSyncStatus
 import com.example.ui.components.LukuluGlassCard
 import com.example.ui.components.StatusPill
+import com.example.ui.components.lukuluTextFieldColors
 import com.example.ui.theme.BorderLine
 import com.example.ui.theme.BorderStrong
 import com.example.ui.theme.CardSurfaceHigh
+import com.example.ui.theme.DangerCoral
+import com.example.ui.theme.HeroOliveSurface
 import com.example.ui.theme.InkMuted
 import com.example.ui.theme.InkPrimary
 import com.example.ui.theme.LabelGold
 import com.example.ui.theme.NeonLime
 import com.example.ui.theme.ObsidianBg
 import com.example.ui.theme.SuccessGreen
+import java.time.LocalDate
 
 @Composable
 fun EcosystemHubScreen(
     profile: WorkspaceProfileEntity,
     trackCount: Int,
     openTaskCount: Int,
+    userEmail: String,
+    cloudSyncStatus: CloudSyncStatus,
+    integrations: List<IntegrationConnectionEntity>,
+    gitHubSync: GitHubSyncResult?,
+    isCheckingConnections: Boolean,
     onToggleAutoCreate: (Boolean) -> Unit,
     onExportBackup: () -> Unit,
-    onImportBackupClick: () -> Unit
+    onImportBackupClick: () -> Unit,
+    onVerifyAllConnections: () -> Unit,
+    onVerifySingleConnection: (IntegrationConnectionEntity) -> Unit,
+    onSyncGitHub: () -> Unit,
+    onSignOut: () -> Unit
 ) {
+    val context = LocalContext.current
+    var connQuery by remember { mutableStateOf("") }
     var selectedNodeId by remember { mutableStateOf("lukulu-office") }
     val selectedNode = LabelReferenceData.ecosystemNodes.firstOrNull { it.id == selectedNodeId }
         ?: LabelReferenceData.ecosystemNodes.first()
+
+    val filteredIntegrations = remember(integrations, connQuery) {
+        val q = connQuery.trim().lowercase()
+        if (q.isEmpty()) integrations
+        else integrations.filter {
+            it.name.lowercase().contains(q) ||
+                it.category.lowercase().contains(q) ||
+                it.summary.lowercase().contains(q)
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -79,6 +122,277 @@ fun EcosystemHubScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // GOOGLE ACCOUNT & CLOUD FIRESTORE SYNC CARD
+            item {
+                LukuluGlassCard(containerColor = HeroOliveSurface, borderColor = NeonLime.copy(alpha = 0.35f)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Default.CloudDone, contentDescription = null, tint = NeonLime, modifier = Modifier.size(24.dp))
+                            Column {
+                                Text("GOOGLE WORKSPACE & CLOUD SYNC", style = MaterialTheme.typography.titleMedium, color = InkPrimary)
+                                Text(
+                                    text = userEmail.ifBlank { "Signed in" },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = NeonLime,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = onSignOut,
+                            border = BorderStroke(1.dp, DangerCoral.copy(alpha = 0.5f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerCoral),
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("hub_sign_out_button")
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.size(4.dp))
+                            Text("Sign Out", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    val statusText = when (cloudSyncStatus) {
+                        is CloudSyncStatus.Synced -> "Firestore active • Syncing Radio Pitches, Approvals, Brand Deals & Workspace (${cloudSyncStatus.syncedItemsCount} cloud records)"
+                        is CloudSyncStatus.Error -> "Cloud warning: ${cloudSyncStatus.message}"
+                        CloudSyncStatus.Connecting -> "Connecting to Cloud Firestore..."
+                    }
+                    Text(statusText, style = MaterialTheme.typography.bodySmall, color = InkMuted)
+                }
+            }
+
+            // LIVE GITHUB REPOSITORY & ISSUES CARD
+            item {
+                LukuluGlassCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("GITHUB • DjNastor/Lukulu-office", style = MaterialTheme.typography.headlineMedium, color = InkPrimary)
+                            Text(
+                                text = if (gitHubSync != null && gitHubSync.ok) {
+                                    "${gitHubSync.stars}★ • ${gitHubSync.openIssuesCount} open issues • branch ${gitHubSync.defaultBranch} • pushed ${gitHubSync.pushedAt}"
+                                } else {
+                                    "Live REST API connector for repo stats & Issue #10"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (gitHubSync?.ok == true) SuccessGreen else InkMuted
+                            )
+                        }
+                        if (gitHubSync?.ok == true) {
+                            StatusPill("${gitHubSync.latencyMs}ms", accentColor = SuccessGreen, backgroundColor = SuccessGreen.copy(alpha = 0.14f))
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = onSyncGitHub,
+                            enabled = !isCheckingConnections,
+                            colors = ButtonDefaults.buttonColors(containerColor = NeonLime, contentColor = Color.Black),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("sync_github_button")
+                        ) {
+                            if (isCheckingConnections) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), color = Color.Black, strokeWidth = 2.dp)
+                                Spacer(Modifier.size(6.dp))
+                                Text("Syncing...")
+                            } else {
+                                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.size(6.dp))
+                                Text("Sync GitHub ↻", style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = { ConnectionIntentHelper.openUrl(context, ActiveUrls.GITHUB_ISSUE_10) },
+                            border = BorderStroke(1.dp, BorderStrong),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = InkPrimary),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("open_github_issue_10_button")
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = NeonLime, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.size(6.dp))
+                            Text("Issue #10 ↗", style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+
+                    if (gitHubSync != null && !gitHubSync.ok && !gitHubSync.error.isNullOrBlank()) {
+                        Spacer(Modifier.height(8.dp))
+                        Text("GitHub error: ${gitHubSync.error}", style = MaterialTheme.typography.bodySmall, color = DangerCoral)
+                    }
+
+                    if (gitHubSync != null && gitHubSync.recentIssues.isNotEmpty()) {
+                        Spacer(Modifier.height(10.dp))
+                        gitHubSync.recentIssues.take(5).forEach { issue ->
+                            Surface(
+                                color = CardSurfaceHigh,
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.dp, BorderLine),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 6.dp)
+                                    .clickable { ConnectionIntentHelper.openUrl(context, issue.htmlUrl) }
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(10.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "#${issue.number} ${issue.title}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = InkPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    StatusPill(
+                                        text = issue.state.uppercase(),
+                                        accentColor = if (issue.state == "open") NeonLime else InkMuted,
+                                        backgroundColor = CardSurfaceHigh
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ACTIVE CONNECTIONS REGISTRY WITH LIVE HTTP VERIFICATION
+            item {
+                LukuluGlassCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("ACTIVE CONNECTIONS (${integrations.size})", style = MaterialTheme.typography.headlineMedium, color = InkPrimary)
+                            Text("Live HTTP probes & native Android app launches", style = MaterialTheme.typography.labelSmall, color = InkMuted)
+                        }
+                        Button(
+                            onClick = onVerifyAllConnections,
+                            enabled = !isCheckingConnections,
+                            colors = ButtonDefaults.buttonColors(containerColor = NeonLime, contentColor = Color.Black),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("verify_all_connections_button")
+                        ) {
+                            Text(if (isCheckingConnections) "Probing..." else "Verify All Live", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold))
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = connQuery,
+                        onValueChange = { connQuery = it },
+                        placeholder = { Text("Filter connections (Drive, SAMRO, Symphonic, Gmail...)") },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = InkMuted) },
+                        singleLine = true,
+                        colors = lukuluTextFieldColors(),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(12.dp))
+
+                    filteredIntegrations.forEach { conn ->
+                        val isLive = conn.status == "LIVE"
+                        val isOffline = conn.status == "OFFLINE"
+                        val pillColor = when {
+                            isLive -> SuccessGreen
+                            isOffline -> DangerCoral
+                            else -> LabelGold
+                        }
+                        Surface(
+                            color = CardSurfaceHigh,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, if (isLive) SuccessGreen.copy(alpha = 0.35f) else BorderLine),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(conn.name, style = MaterialTheme.typography.titleMedium, color = InkPrimary)
+                                        Text(conn.category, style = MaterialTheme.typography.labelSmall, color = NeonLime)
+                                    }
+                                    StatusPill(
+                                        text = if (isLive && conn.latencyMs > 0) "LIVE · ${conn.latencyMs}ms" else conn.status,
+                                        accentColor = pillColor,
+                                        backgroundColor = pillColor.copy(alpha = 0.14f)
+                                    )
+                                }
+                                Text(conn.summary, style = MaterialTheme.typography.bodySmall, color = InkMuted)
+                                if (conn.liveDetail.isNotBlank()) {
+                                    Text("Probe: ${conn.liveDetail}", style = MaterialTheme.typography.labelSmall, color = pillColor)
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            when (conn.actionType) {
+                                                "EMAIL" -> ConnectionIntentHelper.openEmail(
+                                                    context = context,
+                                                    to = conn.targetHandle,
+                                                    subject = "Lukulu Recordings HQ",
+                                                    body = "Hi team,\n\n"
+                                                )
+                                                "CALENDAR" -> ConnectionIntentHelper.insertCalendarEvent(
+                                                    context = context,
+                                                    title = "Lukulu HQ Catalog & PRO Review",
+                                                    description = "Track review sprint across SAMRO, CAPASSO, SAMPRA",
+                                                    isoDate = LocalDate.now().toString()
+                                                )
+                                                "GITHUB_SYNC" -> onSyncGitHub()
+                                                else -> ConnectionIntentHelper.openUrl(context, conn.endpointUrl)
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = NeonLime, contentColor = Color.Black),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                        modifier = Modifier.height(48.dp)
+                                    ) {
+                                        val actionLabel = when (conn.actionType) {
+                                            "EMAIL" -> "Compose ↗"
+                                            "CALENDAR" -> "Add Event ↗"
+                                            "GITHUB_SYNC" -> "Sync API ↻"
+                                            else -> "Open ↗"
+                                        }
+                                        Text(actionLabel, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold))
+                                    }
+                                    if (conn.endpointUrl.isNotBlank()) {
+                                        IconButton(onClick = { onVerifySingleConnection(conn) }) {
+                                            Icon(Icons.Default.Refresh, contentDescription = "Verify ${conn.name}", tint = LabelGold)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // AUTOMATION CENTER & BACKUP CONTROLS
             item {
                 LukuluGlassCard {
@@ -140,12 +454,14 @@ fun EcosystemHubScreen(
                 }
             }
 
-            // CONTACTS, CONTRACTS & BOOKINGS DIRECTORY
+            // CONTACTS, CONTRACTS & BOOKINGS DIRECTORY (WITH LIVE MAILTO & CONTACTS INTENTS)
             item {
                 LukuluGlassCard {
-                    Text("CONTACTS, CONTRACTS & BOOKINGS", style = MaterialTheme.typography.headlineMedium, color = InkPrimary)
+                    Text("ACTIVE CONTACTS DIRECTORY", style = MaterialTheme.typography.headlineMedium, color = InkPrimary)
                     Spacer(Modifier.height(10.dp))
                     LabelReferenceData.contacts.forEach { contact ->
+                        val emailMatch = Regex("[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}").find(contact.detail)?.value.orEmpty()
+                        val phoneMatch = Regex("\\+\\d[\\d\\s]{7,16}").find(contact.detail)?.value?.trim().orEmpty()
                         Surface(
                             color = CardSurfaceHigh,
                             shape = RoundedCornerShape(12.dp),
@@ -160,12 +476,52 @@ fun EcosystemHubScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(contact.name, style = MaterialTheme.typography.titleMedium, color = InkPrimary)
+                                    Text(contact.name, style = MaterialTheme.typography.titleMedium, color = InkPrimary, modifier = Modifier.weight(1f))
                                     StatusPill(contact.category, accentColor = LabelGold)
                                 }
                                 Text(contact.role, style = MaterialTheme.typography.labelSmall, color = NeonLime)
                                 Spacer(Modifier.height(2.dp))
                                 Text(contact.detail, style = MaterialTheme.typography.bodyMedium, color = InkMuted)
+                                Spacer(Modifier.height(8.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (emailMatch.isNotBlank()) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                ConnectionIntentHelper.openEmail(
+                                                    context = context,
+                                                    to = emailMatch,
+                                                    subject = "Lukulu Recordings — ${contact.category}",
+                                                    body = "Hi ${contact.name},\n\n"
+                                                )
+                                            },
+                                            border = BorderStroke(1.dp, NeonLime.copy(alpha = 0.5f)),
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonLime),
+                                            modifier = Modifier.height(48.dp)
+                                        ) {
+                                            Icon(Icons.Default.Email, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.size(4.dp))
+                                            Text("Email ↗", style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            ConnectionIntentHelper.saveContact(
+                                                context = context,
+                                                name = contact.name,
+                                                role = contact.role,
+                                                email = emailMatch,
+                                                phone = phoneMatch
+                                            )
+                                        },
+                                        border = BorderStroke(1.dp, BorderStrong),
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = InkPrimary),
+                                        modifier = Modifier.height(48.dp)
+                                    ) {
+                                        Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.size(4.dp))
+                                        Text("Save Contact ↗", style = MaterialTheme.typography.labelSmall)
+                                    }
+                                }
                             }
                         }
                     }
@@ -175,7 +531,7 @@ fun EcosystemHubScreen(
             // ECOSYSTEM TOPOLOGY & OSINT EXPLORER
             item {
                 LukuluGlassCard {
-                    Text("LUKULU ECOSYSTEM & OSINT STACK", style = MaterialTheme.typography.headlineMedium, color = InkPrimary)
+                    Text("LUKULU ECOSYSTEM TOPOLOGY", style = MaterialTheme.typography.headlineMedium, color = InkPrimary)
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = "Tap any node to inspect verified identifiers, workflows, and cross-domain anchors.",

@@ -20,9 +20,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingActionButton
@@ -45,6 +47,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.example.connections.ConnectionIntentHelper
 import com.example.data.SocialPostEntity
 import com.example.ui.components.LukuluGlassCard
 import com.example.ui.components.SelectablePill
@@ -68,8 +71,10 @@ import java.time.LocalDate
 @Composable
 fun SocialDeskScreen(
     posts: List<SocialPostEntity>,
+    aiBusy: Boolean = false,
     onTogglePost: (SocialPostEntity) -> Unit,
-    onAddPost: (date: String, platform: String, format: String, topic: String, copy: String, vars: String) -> Unit
+    onAddPost: (date: String, platform: String, format: String, topic: String, copy: String, vars: String) -> Unit,
+    onAiRewritePost: (SocialPostEntity, (String) -> Unit) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
     var platformFilter by remember { mutableStateOf("All") }
@@ -183,17 +188,45 @@ fun SocialDeskScreen(
                             )
                         }
                         Spacer(Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            OutlinedButton(
+                                onClick = { onAiRewritePost(post) { } },
+                                enabled = !aiBusy,
+                                border = BorderStroke(1.dp, BorderStrong),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = InkPrimary),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                            ) {
+                                Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = NeonLime, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.size(4.dp))
+                                Text(if (aiBusy) "Writing..." else "AI Rewrite", maxLines = 1)
+                            }
                             OutlinedButton(
                                 onClick = {
                                     ShareAndClipboardHelper.copyToClipboard(context, post.topic, post.copyBlueprint)
                                 },
                                 border = BorderStroke(1.dp, NeonLime.copy(alpha = 0.5f)),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonLime)
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonLime),
+                                modifier = Modifier.height(48.dp)
                             ) {
-                                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.size(6.dp))
-                                Text("Copy Blueprint")
+                                Icon(Icons.Default.ContentCopy, contentDescription = "Copy blueprint", modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.size(4.dp))
+                                Text("Copy")
+                            }
+                            Button(
+                                onClick = {
+                                    ConnectionIntentHelper.shareText(context, post.topic, post.copyBlueprint)
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = NeonLime, contentColor = Color.Black),
+                                modifier = Modifier.height(48.dp)
+                            ) {
+                                Icon(Icons.Default.Share, contentDescription = "Share post", modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.size(4.dp))
+                                Text("Share ↗")
                             }
                         }
                     }

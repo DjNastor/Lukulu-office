@@ -28,3 +28,9 @@ object RoyaltiesDealsRoute
 
 @Serializable
 object EcosystemHubRoute
+
+@Serializable
+object RadioPlugRoute
+
+@Serializable
+object ApprovalsReportsRoute

@@ -1,6 +1,7 @@
 package com.example.data
 
 import android.content.Context
+import com.example.ai.SemanticVectorEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -31,6 +32,11 @@ class LukuluRepository(
     val royaltyStatements: Flow<List<RoyaltyStatementEntity>> = db.royaltyStatementDao().observeAll()
     val profile: Flow<WorkspaceProfileEntity> = db.workspaceProfileDao().observeProfile()
         .map { it ?: WorkspaceProfileEntity() }
+    val researchReports: Flow<List<ResearchReportEntity>> = db.researchReportDao().observeAll()
+    val decisionAudits: Flow<List<DecisionAuditEntity>> = db.decisionAuditDao().observeAll()
+    val radioPitches: Flow<List<RadioPitchEntity>> = db.radioPitchDao().observeAll()
+    val approvals: Flow<List<ApprovalItemEntity>> = db.approvalDao().observeAll()
+    val integrations: Flow<List<IntegrationConnectionEntity>> = db.integrationConnectionDao().observeAll()
 
     suspend fun initialize() {
         SeedDataManager.ensureSeeded(context, db)
@@ -280,5 +286,300 @@ class LukuluRepository(
             )
         }
         json.encodeToString(mapped)
+    }
+
+    suspend fun ensureSemanticIndexSynced(): Int = withContext(Dispatchers.IO) {
+        val existingHashes = db.semanticIndexDao().getAllSnapshot().associate { it.key to it.contentHash }
+        val toUpsert = ArrayList<SemanticIndexEntity>()
+
+        db.trackDao().getAllSnapshot().forEach { t ->
+            val searchable = listOf(t.title, t.artist, t.genre, t.stage, t.isrc, t.upc, t.releaseDate, t.notes, t.registrationsJson)
+                .filter { it.isNotBlank() }
+                .joinToString(" • ")
+            val hash = searchable.hashCode()
+            val key = "track:${t.id}"
+            if (existingHashes[key] != hash) {
+                val vec = SemanticVectorEngine.embedText(searchable)
+                toUpsert.add(
+                    SemanticIndexEntity(
+                        key = key,
+                        entityType = "track",
+                        entityId = t.id,
+                        displayTitle = t.title,
+                        subtitle = "${t.artist.ifBlank { "DJ Nastor" }} • ${t.genre.ifBlank { "AfroTech" }} • ${t.stage}",
+                        searchableText = searchable,
+                        vectorCsv = SemanticVectorEngine.encodeToCsv(vec),
+                        contentHash = hash
+                    )
+                )
+            }
+        }
+
+        db.brandDealDao().getAllSnapshot().forEach { d ->
+            val searchable = "${d.brand} ${d.description} ${d.status} ${d.actionNote} brand sync deal campaign ad"
+            val hash = searchable.hashCode()
+            val key = "deal:${d.id}"
+            if (existingHashes[key] != hash) {
+                val vec = SemanticVectorEngine.embedText(searchable)
+                toUpsert.add(
+                    SemanticIndexEntity(
+                        key = key,
+                        entityType = "deal",
+                        entityId = d.id,
+                        displayTitle = "${d.brand} • ${d.description}",
+                        subtitle = "${d.status} • ${d.actionNote}",
+                        searchableText = searchable,
+                        vectorCsv = SemanticVectorEngine.encodeToCsv(vec),
+                        contentHash = hash
+                    )
+                )
+            }
+        }
+
+        db.inviteDao().getAllSnapshot().forEach { inv ->
+            val searchable = "${inv.name} ${inv.platform} ${inv.source} ${inv.notes} ${inv.status} curator dj contact"
+            val hash = searchable.hashCode()
+            val key = "invite:${inv.id}"
+            if (existingHashes[key] != hash) {
+                val vec = SemanticVectorEngine.embedText(searchable)
+                toUpsert.add(
+                    SemanticIndexEntity(
+                        key = key,
+                        entityType = "invite",
+                        entityId = inv.id,
+                        displayTitle = inv.name,
+                        subtitle = "${inv.platform} • ${inv.status} • ${inv.source}",
+                        searchableText = searchable,
+                        vectorCsv = SemanticVectorEngine.encodeToCsv(vec),
+                        contentHash = hash
+                    )
+                )
+            }
+        }
+
+        LabelReferenceData.contacts.forEachIndexed { idx, c ->
+            val searchable = "${c.name} ${c.role} ${c.detail} ${c.category} contact directory"
+            val hash = searchable.hashCode()
+            val key = "contact:$idx"
+            if (existingHashes[key] != hash) {
+                val vec = SemanticVectorEngine.embedText(searchable)
+                toUpsert.add(
+                    SemanticIndexEntity(
+                        key = key,
+                        entityType = "contact",
+                        entityId = idx.toString(),
+                        displayTitle = c.name,
+                        subtitle = "${c.role} • ${c.detail}",
+                        searchableText = searchable,
+                        vectorCsv = SemanticVectorEngine.encodeToCsv(vec),
+                        contentHash = hash
+                    )
+                )
+            }
+        }
+
+        db.taskDao().getAllSnapshot().filter { it.status == "Open" }.take(350).forEach { tk ->
+            val searchable = "${tk.title} ${tk.organization} ${tk.notes} ${tk.owner} ${tk.date} task overdue open"
+            val hash = searchable.hashCode()
+            val key = "task:${tk.id}"
+            if (existingHashes[key] != hash) {
+                val vec = SemanticVectorEngine.embedText(searchable)
+                toUpsert.add(
+                    SemanticIndexEntity(
+                        key = key,
+                        entityType = "task",
+                        entityId = tk.id,
+                        displayTitle = tk.title,
+                        subtitle = "${tk.date} • ${tk.organization.ifBlank { tk.owner }}",
+                        searchableText = searchable,
+                        vectorCsv = SemanticVectorEngine.encodeToCsv(vec),
+                        contentHash = hash
+                    )
+                )
+            }
+        }
+
+        toUpsert.chunked(400).forEach { db.semanticIndexDao().insertAll(it) }
+        db.semanticIndexDao().count()
+    }
+
+    suspend fun searchSemanticCandidates(
+        expandedQueryText: String,
+        scope: MatchScope,
+        limit: Int = 24
+    ): List<Pair<SemanticIndexEntity, Float>> = withContext(Dispatchers.IO) {
+        ensureSemanticIndexSynced()
+        val types = when (scope) {
+            MatchScope.ALL -> listOf("track", "deal", "invite", "contact", "task")
+            MatchScope.TRACKS -> listOf("track")
+            MatchScope.DEALS -> listOf("track", "deal")
+            MatchScope.CRM_TASKS -> listOf("invite", "contact", "task")
+        }
+        val queryVec = SemanticVectorEngine.embedText(expandedQueryText)
+        val tokens = expandedQueryText.lowercase().split(Regex("\\s+")).filter { it.length >= 3 }
+        val pool = db.semanticIndexDao().getByTypesSnapshot(types)
+        pool.map { item ->
+            val vec = SemanticVectorEngine.decodeFromCsv(item.vectorCsv)
+            val cos = SemanticVectorEngine.cosineSimilarity(queryVec, vec)
+            val lower = item.searchableText.lowercase()
+            val lexicalBoost = if (tokens.isEmpty()) 0f else {
+                val hits = tokens.count { lower.contains(it) }
+                (hits.toFloat() / tokens.size) * 0.25f
+            }
+            item to (cos + lexicalBoost).coerceIn(0f, 1f)
+        }
+            .sortedByDescending { it.second }
+            .take(limit)
+    }
+
+    suspend fun saveResearchReport(report: ResearchReportEntity) {
+        db.researchReportDao().upsert(report)
+    }
+
+    suspend fun deleteResearchReport(id: String) {
+        db.researchReportDao().deleteById(id)
+    }
+
+    suspend fun saveDecisionAudits(batchType: String, items: List<DecisionAuditEntity>) {
+        db.decisionAuditDao().clearBatch(batchType)
+        if (items.isNotEmpty()) {
+            db.decisionAuditDao().insertAll(items)
+        }
+    }
+
+    suspend fun markDecisionApplied(audit: DecisionAuditEntity) {
+        db.decisionAuditDao().markApplied(audit.id)
+    }
+
+    suspend fun getTracksSnapshot(): List<TrackEntity> = withContext(Dispatchers.IO) {
+        db.trackDao().getAllSnapshot()
+    }
+
+    suspend fun getInvitesSnapshot(): List<InviteEntity> = withContext(Dispatchers.IO) {
+        db.inviteDao().getAllSnapshot()
+    }
+
+    suspend fun getOpenTasksSnapshot(): List<TaskEntity> = withContext(Dispatchers.IO) {
+        db.taskDao().getAllSnapshot().filter { it.status == "Open" }
+    }
+
+    suspend fun findDuplicateIsrc(isrc: String, excludeTrackId: String?): TrackEntity? = withContext(Dispatchers.IO) {
+        val norm = IsrcValidator.normalize(isrc)
+        if (norm.isBlank()) return@withContext null
+        db.trackDao().getAllSnapshot().firstOrNull {
+            IsrcValidator.normalize(it.isrc) == norm && it.id != excludeTrackId
+        }
+    }
+
+    suspend fun exportTracksCsv(): String = withContext(Dispatchers.IO) {
+        val all = db.trackDao().getAllSnapshot()
+        buildString {
+            appendLine("Title,Artist,ISRC,UPC,Genre,ReleaseDate,Stage,Notes")
+            for (t in all) {
+                val escTitle = t.title.replace("\"", "\"\"")
+                val escArtist = t.artist.replace("\"", "\"\"")
+                val escNotes = t.notes.replace("\"", "\"\"")
+                appendLine("\"$escTitle\",\"$escArtist\",\"${t.isrc}\",\"${t.upc}\",\"${t.genre}\",\"${t.releaseDate}\",\"${t.stage}\",\"$escNotes\"")
+            }
+        }
+    }
+
+    suspend fun importTracksCsv(csvText: String): Pair<Int, Int> = withContext(Dispatchers.IO) {
+        val lines = csvText.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        if (lines.size <= 1) return@withContext 0 to 0
+        val existingIsrcs = db.trackDao().getAllSnapshot()
+            .mapNotNull { t -> IsrcValidator.normalize(t.isrc).takeIf { it.isNotBlank() } }
+            .toMutableSet()
+
+        val imported = ArrayList<TrackEntity>()
+        var skipped = 0
+        for (line in lines.drop(1)) {
+            val cols = parseCsvRow(line)
+            val title = cols.getOrNull(0).orEmpty().trim()
+            if (title.isBlank()) {
+                skipped++
+                continue
+            }
+            val artist = cols.getOrNull(1).orEmpty().ifBlank { "DJ Nastor" }
+            val rawIsrc = IsrcValidator.normalize(cols.getOrNull(2).orEmpty())
+            if (rawIsrc.isNotBlank() && (!IsrcValidator.isValidFormat(rawIsrc) || rawIsrc in existingIsrcs)) {
+                skipped++
+                continue
+            }
+            if (rawIsrc.isNotBlank()) existingIsrcs.add(rawIsrc)
+            imported.add(
+                TrackEntity(
+                    id = "csv-${UUID.randomUUID().toString().take(8)}",
+                    title = title,
+                    artist = artist,
+                    isrc = rawIsrc,
+                    upc = cols.getOrNull(3).orEmpty().trim(),
+                    genre = cols.getOrNull(4).orEmpty().ifBlank { "AfroTech" },
+                    releaseDate = cols.getOrNull(5).orEmpty().ifBlank { LocalDate.now().toString() },
+                    stage = cols.getOrNull(6).orEmpty().ifBlank { "Planning" },
+                    notes = cols.getOrNull(7).orEmpty().trim()
+                )
+            )
+        }
+        imported.chunked(200).forEach { db.trackDao().insertAll(it) }
+        imported.size to skipped
+    }
+
+    private fun parseCsvRow(line: String): List<String> {
+        val out = ArrayList<String>()
+        val cur = StringBuilder()
+        var inQuotes = false
+        var i = 0
+        while (i < line.length) {
+            val ch = line[i]
+            if (ch == '"') {
+                if (inQuotes && i + 1 < line.length && line[i + 1] == '"') {
+                    cur.append('"')
+                    i++
+                } else {
+                    inQuotes = !inQuotes
+                }
+            } else if (ch == ',' && !inQuotes) {
+                out.add(cur.toString())
+                cur.clear()
+            } else {
+                cur.append(ch)
+            }
+            i++
+        }
+        out.add(cur.toString())
+        return out
+    }
+
+    suspend fun upsertRadioPitch(pitch: RadioPitchEntity) {
+        db.radioPitchDao().upsert(pitch)
+    }
+
+    suspend fun updateRadioPitchStatus(id: String, status: String) {
+        db.radioPitchDao().updateStatus(id, status)
+    }
+
+    suspend fun deleteRadioPitch(id: String) {
+        db.radioPitchDao().deleteById(id)
+    }
+
+    suspend fun upsertApproval(item: ApprovalItemEntity) {
+        db.approvalDao().upsert(item)
+    }
+
+    suspend fun updateApprovalStatus(id: String, status: String) {
+        db.approvalDao().updateStatus(id, status)
+    }
+
+    suspend fun deleteApproval(id: String) {
+        db.approvalDao().deleteById(id)
+    }
+
+    suspend fun getIntegrationsSnapshot(): List<IntegrationConnectionEntity> = withContext(Dispatchers.IO) {
+        db.integrationConnectionDao().getAllSnapshot()
+    }
+
+    suspend fun upsertIntegration(item: IntegrationConnectionEntity) {
+        db.integrationConnectionDao().upsert(item)
     }
 }

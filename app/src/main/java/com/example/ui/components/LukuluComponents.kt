@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,9 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -33,6 +32,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,7 +49,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -57,10 +60,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.FileProvider
 import com.example.R
+import com.example.data.IsrcValidator
 import com.example.data.TrackEntity
 import com.example.ui.theme.BorderLine
 import com.example.ui.theme.BorderStrong
@@ -77,12 +80,72 @@ import com.example.ui.theme.SuccessGreen
 import java.io.File
 
 @Composable
+fun VinylDiscGraphic(
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val r = size.minDimension / 2f
+        val center = Offset(size.width / 2f, size.height / 2f)
+
+        // Outer vinyl rim & body
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFF1F2229), Color(0xFF0C0E12)),
+                center = center,
+                radius = r
+            ),
+            radius = r,
+            center = center
+        )
+        drawCircle(
+            color = BorderStrong,
+            radius = r,
+            center = center,
+            style = Stroke(width = 2.dp.toPx())
+        )
+        // Concentric vinyl grooves
+        listOf(0.84f, 0.72f, 0.60f, 0.48f).forEach { factor ->
+            drawCircle(
+                color = Color(0xFF2B303A),
+                radius = r * factor,
+                center = center,
+                style = Stroke(width = 1.dp.toPx())
+            )
+        }
+        // Highlight sheen arc
+        drawCircle(
+            color = NeonLime.copy(alpha = 0.22f),
+            radius = r * 0.90f,
+            center = center,
+            style = Stroke(width = 1.5.dp.toPx())
+        )
+        // Label center
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFFC6FF00), Color(0xFF67D6C4)),
+                center = center,
+                radius = r * 0.34f
+            ),
+            radius = r * 0.34f,
+            center = center
+        )
+        // Spindle hole
+        drawCircle(
+            color = Color(0xFF0A0A0A),
+            radius = r * 0.08f,
+            center = center
+        )
+    }
+}
+
+@Composable
 fun LukuluTopBar(
     currentTitle: String,
     canNavigateBack: Boolean,
     onBack: () -> Unit,
     onExportBackup: () -> Unit,
-    onNavigateWorkspace: (String) -> Unit
+    onNavigateWorkspace: (String) -> Unit,
+    onSignOut: (() -> Unit)? = null
 ) {
     var workspaceMenuOpen by remember { mutableStateOf(false) }
     val workspaces = listOf(
@@ -90,11 +153,13 @@ fun LukuluTopBar(
         "Catalog",
         "Calendar & Tasks",
         "Forms & Splits",
+        "Radio Plug",
+        "Approvals & Reports",
         "Release Planner",
         "Social Desk",
         "Invite Follow-Up",
         "Royalties & Deals",
-        "Label Directory & OSINT"
+        "Active Connections & Directory"
     )
 
     Surface(
@@ -149,7 +214,7 @@ fun LukuluTopBar(
                             shape = RoundedCornerShape(4.dp)
                         ) {
                             Text(
-                                text = "FULL AUTO",
+                                text = "CLOUD LIVE",
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = Color.Black,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -210,6 +275,22 @@ fun LukuluTopBar(
                             onClick = {
                                 workspaceMenuOpen = false
                                 onNavigateWorkspace(ws)
+                            }
+                        )
+                    }
+                    if (onSignOut != null) {
+                        HorizontalDivider(color = BorderLine)
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = "Sign Out",
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = DangerCoral
+                                )
+                            },
+                            onClick = {
+                                workspaceMenuOpen = false
+                                onSignOut()
                             }
                         )
                     }
@@ -299,6 +380,7 @@ fun lukuluTextFieldColors() = OutlinedTextFieldDefaults.colors(
 @Composable
 fun TrackEditorDialog(
     initialTrack: TrackEntity?,
+    existingTracks: List<TrackEntity> = emptyList(),
     onDismiss: () -> Unit,
     onSave: (title: String, artist: String, isrc: String, upc: String, genre: String, date: String, stage: String) -> Unit,
     onDelete: (() -> Unit)? = null
@@ -311,6 +393,16 @@ fun TrackEditorDialog(
     var date by remember { mutableStateOf(initialTrack?.releaseDate ?: "2026-10-16") }
     var stage by remember { mutableStateOf(initialTrack?.stage ?: "Planning") }
     val stages = listOf("Planning", "Mixing", "Mastering", "Ready", "Released")
+
+    val normalizedIsrc = IsrcValidator.normalize(isrc)
+    val isrcFormatValid = IsrcValidator.isValidFormat(normalizedIsrc)
+    val duplicateTrack = remember(normalizedIsrc, existingTracks, initialTrack?.id) {
+        if (normalizedIsrc.isBlank()) null
+        else existingTracks.firstOrNull {
+            IsrcValidator.normalize(it.isrc) == normalizedIsrc && it.id != initialTrack?.id
+        }
+    }
+    val canSave = title.isNotBlank() && isrcFormatValid && duplicateTrack == null
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -361,8 +453,9 @@ fun TrackEditorDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = isrc,
-                        onValueChange = { isrc = it },
-                        label = { Text("ISRC") },
+                        onValueChange = { isrc = it.uppercase() },
+                        label = { Text("ISRC (e.g. ZALUK2600001)") },
+                        isError = !isrcFormatValid || duplicateTrack != null,
                         singleLine = true,
                         colors = lukuluTextFieldColors(),
                         modifier = Modifier.weight(1f)
@@ -376,6 +469,20 @@ fun TrackEditorDialog(
                         modifier = Modifier.weight(1f)
                     )
                 }
+                if (!isrcFormatValid) {
+                    Text(
+                        text = "ISRC must match 12-char format CCXXXYYNNNNN (e.g. ZALUK2600001)",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = DangerCoral
+                    )
+                } else if (duplicateTrack != null) {
+                    Text(
+                        text = "Duplicate ISRC already assigned to \"${duplicateTrack.title}\"",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = DangerCoral
+                    )
+                }
+
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = genre,
@@ -450,8 +557,8 @@ fun TrackEditorDialog(
                         Text("Cancel")
                     }
                     Button(
-                        onClick = { onSave(title, artist, isrc, upc, genre, date, stage) },
-                        enabled = title.isNotBlank(),
+                        onClick = { onSave(title, artist, normalizedIsrc, upc, genre, date, stage) },
+                        enabled = canSave,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = NeonLime,
                             contentColor = Color.Black

@@ -58,6 +58,7 @@ import com.example.data.TrackEntity
 import com.example.data.WorkspaceProfileEntity
 import com.example.data.WriterSplit
 import com.example.ui.components.LukuluGlassCard
+import com.example.ui.components.SelectablePill
 import com.example.ui.components.StatusPill
 import com.example.ui.components.lukuluTextFieldColors
 import com.example.ui.theme.BorderLine
@@ -79,7 +80,8 @@ fun FormsDeskScreen(
     parseSplits: (String) -> List<WriterSplit>,
     parseRegistrations: (String) -> Map<String, String>,
     onSaveSplitsAndRegs: (TrackEntity, List<WriterSplit>, Map<String, String>) -> Unit,
-    onToggleChecklistItem: (Int) -> Unit
+    onToggleChecklistItem: (Int) -> Unit,
+    onLogApproval: (title: String, area: String) -> Unit = { _, _ -> }
 ) {
     var selectedTrackId by remember(tracks) {
         mutableStateOf(tracks.firstOrNull()?.id ?: "")
@@ -88,6 +90,7 @@ fun FormsDeskScreen(
         tracks.firstOrNull { it.id == selectedTrackId } ?: tracks.firstOrNull()
     }
     var trackPickerOpen by remember { mutableStateOf(false) }
+    var rightType by remember { mutableStateOf("Composition (SAMRO / CAPASSO)") }
 
     val splits = remember(selectedTrack?.id) {
         val loaded = selectedTrack?.let { parseSplits(it.splitsJson) }.orEmpty()
@@ -262,6 +265,20 @@ fun FormsDeskScreen(
                         }
                     }
 
+                    Spacer(Modifier.height(12.dp))
+                    Text("RIGHTS TYPE", style = MaterialTheme.typography.labelSmall, color = InkMuted)
+                    Spacer(Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("Composition (SAMRO / CAPASSO)", "Master (SAMPRA / Label)").forEach { rt ->
+                            SelectablePill(
+                                label = rt.substringBefore(" ("),
+                                selected = rightType == rt,
+                                onClick = { rightType = rt },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+
                     Spacer(Modifier.height(14.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -389,6 +406,23 @@ fun FormsDeskScreen(
                             text = if (splitValid) "Save Splits & PRO Evidence ✓" else "Splits Must Total 100% (Current: $totalSplitPct%)",
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
                         )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = {
+                            selectedTrack?.let { tr ->
+                                onLogApproval("${tr.title} — ${rightType.substringBefore(" (")} Splits Sign-off", "Rights")
+                            }
+                        },
+                        enabled = selectedTrack != null && splitValid,
+                        border = BorderStroke(1.dp, BorderStrong),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = LabelGold),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("log_rights_approval_button")
+                    ) {
+                        Text("Log for Label Approval →", style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }

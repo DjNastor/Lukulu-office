@@ -72,6 +72,35 @@ data class CorroboratedRelease(
     val details: String
 )
 
+object IsrcValidator {
+    val REGEX = Regex("^[A-Z]{2}[A-Z0-9]{3}\\d{7}$")
+    fun normalize(raw: String): String = raw.trim().uppercase()
+    fun isValidFormat(raw: String): Boolean {
+        val clean = normalize(raw)
+        return clean.isBlank() || REGEX.matches(clean)
+    }
+}
+
+object ActiveUrls {
+    const val DRIVE_WORKSPACE = "https://drive.google.com/drive/folders/16LVFypCvQ8MzEhLheVG7CZD805pCFZ8M"
+    const val GITHUB_REPO = "https://github.com/DjNastor/Lukulu-office"
+    const val GITHUB_ISSUE_10 = "https://github.com/DjNastor/Lukulu-office/issues/10"
+    const val GITHUB_API_REPO = "https://api.github.com/repos/DjNastor/Lukulu-office"
+    const val GITHUB_API_ISSUES = "https://api.github.com/repos/DjNastor/Lukulu-office/issues?state=all&per_page=8"
+    const val LOVABLE_PROJECT = "https://lovable.dev/projects/834e651a-65b1-48bd-a853-3b05512790b0"
+    const val SPOTIFY_ARTIST = "https://open.spotify.com/search/Dj%20Nastor%20Lukulu"
+    const val LABELRADAR = "https://www.labelradar.com/labels/LukuluRecordings/profile"
+    const val SYMPHONIC = "https://www.symphonic.com"
+    const val SAMRO = "https://www.samro.org.za"
+    const val CAPASSO = "https://www.capasso.co.za"
+    const val SAMPRA = "https://www.sampra.org.za"
+    const val METRICOOL = "https://app.metricool.com"
+    const val AIRTABLE = "https://airtable.com"
+    const val PARADISE_DIRECT = "https://www.paradise-worldwide.com"
+    const val LAR_MAIN_WEB = "https://lar-main-self.vercel.app"
+    const val LUKULU_WEB = "https://lukulu-recordings.vercel.app"
+}
+
 object LabelReferenceData {
     val organizations = listOf("SAMRO Work", "CAPASSO", "SAMPRA", "Sheer / Downtown")
 
@@ -127,7 +156,7 @@ Dj Nastor"""
         LabelContact("Warren (Expand)", "Brand Jingles Client", "warren@expand.co.za • nastor@expand.co.za • 10 - Expand folder", "Brand"),
         LabelContact("Sakhile (Content Connect)", "Aggregator / CRBT Royalties", "sakhile@contentca.co.za • R1000 payout threshold", "Royalties"),
         LabelContact("Symphonic Distribution", "Global DSP Delivery", "Spotify, Apple Music, Beatport, Traxsource", "Distribution"),
-        LabelContact("LabelRadar Intake", "Demo Submission Portal", "labelradar.com/.../LukuluRecordings • MP3/WAV", "A&R")
+        LabelContact("LabelRadar Intake", "Demo Submission Portal", "labelradar.com/labels/LukuluRecordings • MP3/WAV", "A&R")
     )
 
     val ecosystemNodes = listOf(
@@ -189,3 +218,75 @@ Dj Nastor"""
         CorroboratedRelease("descendants", "Descendants / uMoya / 26 Centuries", "2026", "Afro Melodic / Afro House", "QZTV32662078+", "Symphonic", "Dj Nastor solo & collaborative 2026 catalog cluster.")
     )
 }
+
+@Serializable
+data class ResearchCitation(
+    val title: String,
+    val uri: String,
+    val domain: String = ""
+)
+
+enum class IntelligenceMode(val title: String) {
+    MATCH("Smart Match"),
+    RESEARCH("Deep Research"),
+    DECIDE("Score & Decide")
+}
+
+enum class MatchScope(val label: String) {
+    ALL("All HQ"),
+    TRACKS("Tracks"),
+    DEALS("Sync & Deals"),
+    CRM_TASKS("CRM & Tasks")
+}
+
+enum class ResearchPreset(
+    val title: String,
+    val category: String,
+    val prompt: String
+) {
+    PRO_RULES(
+        title = "SA PRO & Royalty Rules",
+        category = "PRO Rules",
+        prompt = "Research current SAMRO, CAPASSO, and SAMPRA registration requirements, split sheet rules, and South African CRBT / telecom royalty payout timelines for independent record labels in 2026."
+    ),
+    CURATORS_RADIO(
+        title = "Curators, DJs & Radio",
+        category = "Curators & Radio",
+        prompt = "Identify active South African Afro House, AfroTech, and Gqom DJs, radio mix show submission channels (Metro FM, Gagasi FM, 5FM, Ukhozi FM), and independent editorial curators for Lukulu Recordings releases."
+    ),
+    BRAND_SPONSORS(
+        title = "Hollard, FNB & SPAR",
+        category = "Brand Deals",
+        prompt = "Investigate 2026 South African brand campaign music licensing opportunities, agency procurement contacts, and sonic branding trends for Hollard, FNB, SPAR, and Hollywoodbets."
+    )
+}
+
+enum class DecisionBatchType(
+    val title: String,
+    val subtitle: String
+) {
+    RELEASE_READINESS(
+        title = "Release & PRO Readiness",
+        subtitle = "Grade catalog releases for ISRC, UPC, 100% splits, and SAMRO/CAPASSO/SAMPRA evidence"
+    ),
+    INVITE_CRM(
+        title = "Invite CRM Priority",
+        subtitle = "Score Fan & DJ invites, detect 4-day overdue nudges, and assign DM urgency"
+    ),
+    BACKLOG_URGENCY(
+        title = "Backlog Task Urgency",
+        subtitle = "Audit open HQ actions by deadline risk, brand blockers, and royalty impact"
+    )
+}
+
+data class SmartMatchCandidate(
+    val key: String,
+    val entityType: String,
+    val entityId: String,
+    val title: String,
+    val subtitle: String,
+    val similarityPct: Int,
+    val reason: String,
+    val badges: List<String> = emptyList()
+)
+

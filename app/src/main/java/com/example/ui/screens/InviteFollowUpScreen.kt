@@ -31,7 +31,9 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Message
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -59,6 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.example.connections.ConnectionIntentHelper
 import com.example.data.InviteEntity
 import com.example.ui.components.LukuluGlassCard
 import com.example.ui.components.SelectablePill
@@ -420,6 +423,19 @@ fun InviteFollowUpScreen(
                                 Spacer(Modifier.size(4.dp))
                                 Text("Msg", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold))
                             }
+                            IconButton(
+                                onClick = {
+                                    ConnectionIntentHelper.saveContact(
+                                        context = context,
+                                        name = inv.name,
+                                        role = "${inv.platform} Contact (${inv.source.ifBlank { "Lukulu CRM" }})",
+                                        email = "",
+                                        phone = ""
+                                    )
+                                }
+                            ) {
+                                Icon(Icons.Default.PersonAdd, contentDescription = "Save contact", tint = CrmAmberSoft)
+                            }
                             IconButton(onClick = { onDeleteInvite(inv.id) }) {
                                 Icon(Icons.Default.DeleteOutline, contentDescription = "Delete invite", tint = DangerCoral)
                             }
@@ -477,6 +493,7 @@ private fun FollowUpMessageDialog(
     onCopy: (String, String) -> Unit,
     onMarkFollowedUp: () -> Unit
 ) {
+    val dialogContext = LocalContext.current
     val firstName = invite.name.substringBefore(" ").ifBlank { invite.name }
     val templates = listOf(
         Triple(
@@ -542,14 +559,31 @@ private fun FollowUpMessageDialog(
                                     color = if (recommended) CrmAmberSoft else InkPrimary,
                                     modifier = Modifier.weight(1f)
                                 )
-                                OutlinedButton(
-                                    onClick = { onCopy(title, body) },
-                                    border = BorderStroke(1.dp, BorderStrong),
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                                ) {
-                                    Icon(Icons.Default.ContentCopy, contentDescription = null, tint = CrmAmber, modifier = Modifier.size(14.dp))
-                                    Spacer(Modifier.size(4.dp))
-                                    Text("Copy", style = MaterialTheme.typography.labelSmall, color = InkPrimary)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    OutlinedButton(
+                                        onClick = { onCopy(title, body) },
+                                        border = BorderStroke(1.dp, BorderStrong),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                    ) {
+                                        Icon(Icons.Default.ContentCopy, contentDescription = null, tint = CrmAmber, modifier = Modifier.size(14.dp))
+                                        Spacer(Modifier.size(4.dp))
+                                        Text("Copy", style = MaterialTheme.typography.labelSmall, color = InkPrimary)
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            ConnectionIntentHelper.shareText(
+                                                context = dialogContext,
+                                                title = title,
+                                                text = body
+                                            )
+                                        },
+                                        border = BorderStroke(1.dp, CrmAmber.copy(alpha = 0.5f)),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                    ) {
+                                        Icon(Icons.Default.Share, contentDescription = null, tint = CrmAmber, modifier = Modifier.size(14.dp))
+                                        Spacer(Modifier.size(4.dp))
+                                        Text("Share", style = MaterialTheme.typography.labelSmall, color = InkPrimary)
+                                    }
                                 }
                             }
                             Text(body, style = MaterialTheme.typography.bodyMedium, color = InkPrimary)

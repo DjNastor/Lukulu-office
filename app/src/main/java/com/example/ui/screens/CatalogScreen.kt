@@ -22,13 +22,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.UploadFile
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.data.IsrcValidator
 import com.example.data.TrackEntity
 import com.example.ui.components.LukuluGlassCard
 import com.example.ui.components.SelectablePill
@@ -51,6 +57,7 @@ import com.example.ui.components.StatusPill
 import com.example.ui.components.TrackEditorDialog
 import com.example.ui.components.lukuluTextFieldColors
 import com.example.ui.theme.BorderLine
+import com.example.ui.theme.BorderStrong
 import com.example.ui.theme.CardSurfaceHigh
 import com.example.ui.theme.DangerCoral
 import com.example.ui.theme.InkMuted
@@ -62,6 +69,7 @@ import com.example.ui.theme.ObsidianBg
 @Composable
 fun CatalogScreen(
     totalCount: Int,
+    allTracks: List<TrackEntity>,
     tracks: List<TrackEntity>,
     searchQuery: String,
     stageFilter: String,
@@ -69,6 +77,9 @@ fun CatalogScreen(
     onSearchChange: (String) -> Unit,
     onStageFilterChange: (String) -> Unit,
     onMissingOnlyToggle: () -> Unit,
+    onImportCsvClick: () -> Unit,
+    onExportCsvClick: () -> Unit,
+    onAiMatchClick: () -> Unit,
     onSaveTrack: (existingId: String?, title: String, artist: String, isrc: String, upc: String, genre: String, date: String, stage: String) -> Unit,
     onDeleteTrack: (String) -> Unit
 ) {
@@ -96,7 +107,7 @@ fun CatalogScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "MASTER CATALOG",
                             style = MaterialTheme.typography.headlineMedium,
@@ -109,6 +120,55 @@ fun CatalogScreen(
                         )
                     }
                     StatusPill("${totalCount} TRACKS")
+                }
+
+                // CSV IMPORT / EXPORT & AI MATCH TOOLBAR
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onImportCsvClick,
+                        border = BorderStroke(1.dp, BorderStrong),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = InkPrimary),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("catalog_import_csv_button")
+                    ) {
+                        Icon(Icons.Default.UploadFile, contentDescription = null, tint = NeonLime, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.size(4.dp))
+                        Text("Import CSV", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = onExportCsvClick,
+                        border = BorderStroke(1.dp, BorderStrong),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = InkPrimary),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("catalog_export_csv_button")
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = null, tint = LabelGold, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.size(4.dp))
+                        Text("Export CSV", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = onAiMatchClick,
+                        border = BorderStroke(1.dp, NeonLime.copy(alpha = 0.5f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonLime),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("catalog_ai_match_button")
+                    ) {
+                        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.size(4.dp))
+                        Text("AI Match", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    }
                 }
 
                 OutlinedTextField(
@@ -187,6 +247,7 @@ fun CatalogScreen(
                 ) {
                     items(tracks, key = { it.id }) { track ->
                         val hasMissing = track.isrc.isBlank() || track.upc.isBlank() || track.genre.isBlank()
+                        val badIsrcFormat = track.isrc.isNotBlank() && !IsrcValidator.isValidFormat(track.isrc)
                         LukuluGlassCard(
                             modifier = Modifier
                                 .testTag("catalog_track_card_${track.id}")
@@ -221,11 +282,11 @@ fun CatalogScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                MetadataChip("ISRC", track.isrc.ifBlank { "TBC" }, missing = track.isrc.isBlank())
+                                MetadataChip("ISRC", track.isrc.ifBlank { "TBC" }, missing = track.isrc.isBlank() || badIsrcFormat)
                                 MetadataChip("GENRE", track.genre.ifBlank { "—" }, missing = track.genre.isBlank())
                                 MetadataChip("DATE", track.releaseDate.ifBlank { "—" }, missing = track.releaseDate.isBlank())
                             }
-                            if (hasMissing || track.upc.isNotBlank()) {
+                            if (hasMissing || track.upc.isNotBlank() || badIsrcFormat) {
                                 Spacer(Modifier.height(8.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -237,7 +298,13 @@ fun CatalogScreen(
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (track.upc.isBlank()) DangerCoral else InkMuted
                                     )
-                                    if (hasMissing) {
+                                    if (badIsrcFormat) {
+                                        Text(
+                                            text = "CHECK ISRC FORMAT",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = DangerCoral
+                                        )
+                                    } else if (hasMissing) {
                                         Text(
                                             text = "NEEDS METADATA",
                                             style = MaterialTheme.typography.labelSmall,
@@ -268,6 +335,7 @@ fun CatalogScreen(
     if (showCreateDialog) {
         TrackEditorDialog(
             initialTrack = null,
+            existingTracks = allTracks,
             onDismiss = { showCreateDialog = false },
             onSave = { title, artist, isrc, upc, genre, date, stage ->
                 onSaveTrack(null, title, artist, isrc, upc, genre, date, stage)
@@ -279,6 +347,7 @@ fun CatalogScreen(
     editingTrack?.let { tr ->
         TrackEditorDialog(
             initialTrack = tr,
+            existingTracks = allTracks,
             onDismiss = { editingTrack = null },
             onSave = { title, artist, isrc, upc, genre, date, stage ->
                 onSaveTrack(tr.id, title, artist, isrc, upc, genre, date, stage)
