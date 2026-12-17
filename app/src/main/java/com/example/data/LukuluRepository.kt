@@ -459,6 +459,18 @@ class LukuluRepository(
         db.inviteDao().getAllSnapshot()
     }
 
+    suspend fun getRadioPitchesSnapshot(): List<RadioPitchEntity> = withContext(Dispatchers.IO) {
+        db.radioPitchDao().getAllSnapshot()
+    }
+
+    suspend fun getBrandDealsSnapshot(): List<BrandDealEntity> = withContext(Dispatchers.IO) {
+        db.brandDealDao().getAllSnapshot()
+    }
+
+    suspend fun getAllTasksSnapshot(): List<TaskEntity> = withContext(Dispatchers.IO) {
+        db.taskDao().getAllSnapshot()
+    }
+
     suspend fun getOpenTasksSnapshot(): List<TaskEntity> = withContext(Dispatchers.IO) {
         db.taskDao().getAllSnapshot().filter { it.status == "Open" }
     }
@@ -487,68 +499,85 @@ class LukuluRepository(
     suspend fun importTracksCsv(csvText: String): Pair<Int, Int> = withContext(Dispatchers.IO) {
         val lines = csvText.lines().map { it.trim() }.filter { it.isNotEmpty() }
         if (lines.size <= 1) return@withContext 0 to 0
-        val existingIsrcs = db.trackDao().getAllSnapshot()
-            .mapNotNull { t -> IsrcValidator.normalize(t.isrc).takeIf { it.isNotBlank() } }
-            .toMutableSet()
+
+        val headerCols = SeedDataManager.parseCsvRow(lines.first()).map { it.trim().lowercase() }
+        val isSymphonic = ("song name" in headerCols && "isrc" in headerCols) || "label name" in headerCols
+
+        val existingTracks = db.trackDao().getAllSnapshot()
+        val existingByIsrc = existingTracks
+            .filter { it.isrc.isNotBlank() }
+            .associateBy { IsrcValidator.normalize(it.isrc) }
+            .toMutableMap()
+        val existingByTitleArtist = existingTracks
+            .associateBy { "${it.title.trim().lowercase()}|${it.artist.trim().lowercase()}" }
+            .toMutableMap()
 
         val imported = ArrayList<TrackEntity>()
         var skipped = 0
-        for (line in lines.drop(1)) {
-            val cols = parseCsvRow(line)
-            val title = cols.getOrNull(0).orEmpty().trim()
-            if (title.isBlank()) {
-                skipped++
-                continue
-            }
-            val artist = cols.getOrNull(1).orEmpty().ifBlank { "DJ Nastor" }
-            val rawIsrc = IsrcValidator.normalize(cols.getOrNull(2).orEmpty())
-            if (rawIsrc.isNotBlank() && (!IsrcValidator.isValidFormat(rawIsrc) || rawIsrc in existingIsrcs)) {
-                skipped++
-                continue
-            }
-            if (rawIsrc.isNotBlank()) existingIsrcs.add(rawIsrc)
-            imported.add(
-                TrackEntity(
+        for ((rowIdx, line) in lines.drop(1).withIndex()) {
+            val cols = SeedDataManager.parseCsvRow(line)
+            val parsed = if (isSymphonic) {
+                SeedDataManager.trackFromSymphonicRow(headerCols, cols, rowIdx)
+            } else {
+                val title = cols.getOrNull(0).orEmpty().trim()
+                if (title.isBlank()) null else TrackEntity(
                     id = "csv-${UUID.randomUUID().toString().take(8)}",
                     title = title,
-                    artist = artist,
-                    isrc = rawIsrc,
+                    artist = cols.getOrNull(1).orEmpty().trim().ifBlank { "DJ Nastor" },
+                    isrc = IsrcValidator.normalize(cols.getOrNull(2).orEmpty()),
                     upc = cols.getOrNull(3).orEmpty().trim(),
-                    genre = cols.getOrNull(4).orEmpty().ifBlank { "AfroTech" },
-                    releaseDate = cols.getOrNull(5).orEmpty().ifBlank { LocalDate.now().toString() },
-                    stage = cols.getOrNull(6).orEmpty().ifBlank { "Planning" },
+                    genre = cols.getOrNull(4).orEmpty().trim().ifBlank { "AfroTech" },
+                    releaseDate = cols.getOrNull(5).orEmpty().trim().ifBlank { LocalDate.now().toString() },
+                    stage = cols.getOrNull(6).orEmpty().trim().ifBlank { "Planning" },
                     notes = cols.getOrNull(7).orEmpty().trim()
                 )
-            )
+            }
+
+            if (parsed == null || parsed.title.isBlank()) {
+                skipped++
+                continue
+            }
+
+            val normIsrc = IsrcValidator.normalize(parsed.isrc)
+            if (normIsrc.isNotBlank() && !IsrcValidator.isValidFormat(normIsrc)) {
+                skipped++
+                continue
+            }
+
+            val keyTa = "${parsed.title.trim().lowercase()}|${parsed.artist.trim().lowercase()}"
+            val matchedExisting = (if (normIsrc.isNotBlank()) existingByIsrc[normIsrc] else null)
+                ?: existingByTitleArtist[keyTa]
+
+            if (matchedExisting != null) {
+                val needsEnrich = matchedExisting.isrc.isBlank() ||
+                    matchedExisting.isrc.equals("TBC", ignoreCase = true) ||
+                    matchedExisting.upc.isBlank() ||
+                    matchedExisting.genre.isBlank() ||
+                    matchedExisting.releaseDate.isBlank()
+                if (needsEnrich) {
+                    val enriched = matchedExisting.copy(
+                        isrc = matchedExisting.isrc.takeIf { it.isNotBlank() && !it.equals("TBC", ignoreCase = true) } ?: normIsrc,
+                        upc = matchedExisting.upc.ifBlank { parsed.upc },
+                        genre = matchedExisting.genre.ifBlank { parsed.genre },
+                        releaseDate = matchedExisting.releaseDate.ifBlank { parsed.releaseDate },
+                        stage = if (matchedExisting.stage.isBlank() || matchedExisting.stage == "Planning") parsed.stage else matchedExisting.stage,
+                        notes = matchedExisting.notes.ifBlank { parsed.notes }
+                    )
+                    imported.add(enriched)
+                    if (normIsrc.isNotBlank()) existingByIsrc[normIsrc] = enriched
+                    existingByTitleArtist[keyTa] = enriched
+                } else {
+                    skipped++
+                }
+            } else {
+                val finalTrack = parsed.copy(isrc = normIsrc)
+                imported.add(finalTrack)
+                if (normIsrc.isNotBlank()) existingByIsrc[normIsrc] = finalTrack
+                existingByTitleArtist[keyTa] = finalTrack
+            }
         }
         imported.chunked(200).forEach { db.trackDao().insertAll(it) }
         imported.size to skipped
-    }
-
-    private fun parseCsvRow(line: String): List<String> {
-        val out = ArrayList<String>()
-        val cur = StringBuilder()
-        var inQuotes = false
-        var i = 0
-        while (i < line.length) {
-            val ch = line[i]
-            if (ch == '"') {
-                if (inQuotes && i + 1 < line.length && line[i + 1] == '"') {
-                    cur.append('"')
-                    i++
-                } else {
-                    inQuotes = !inQuotes
-                }
-            } else if (ch == ',' && !inQuotes) {
-                out.add(cur.toString())
-                cur.clear()
-            } else {
-                cur.append(ch)
-            }
-            i++
-        }
-        out.add(cur.toString())
-        return out
     }
 
     suspend fun upsertRadioPitch(pitch: RadioPitchEntity) {

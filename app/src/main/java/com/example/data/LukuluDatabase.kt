@@ -27,7 +27,7 @@ import kotlinx.serialization.json.Json
         ApprovalItemEntity::class,
         IntegrationConnectionEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class LukuluDatabase : RoomDatabase() {
@@ -146,10 +146,20 @@ abstract class LukuluDatabase : RoomDatabase() {
                         `latencyMs` INTEGER NOT NULL,
                         `lastCheckedIso` TEXT NOT NULL,
                         `liveDetail` TEXT NOT NULL,
+                        `accountHint` TEXT NOT NULL DEFAULT 'googlepushplaymusic@gmail.com',
+                        `sessionVerified` INTEGER NOT NULL DEFAULT 0,
                         PRIMARY KEY(`id`)
                     )
                     """.trimIndent()
                 )
+            }
+        }
+
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `workspace_profile` ADD COLUMN `portalLoginEmail` TEXT NOT NULL DEFAULT 'googlepushplaymusic@gmail.com'")
+                db.execSQL("ALTER TABLE `integrations` ADD COLUMN `accountHint` TEXT NOT NULL DEFAULT 'googlepushplaymusic@gmail.com'")
+                db.execSQL("ALTER TABLE `integrations` ADD COLUMN `sessionVerified` INTEGER NOT NULL DEFAULT 0")
             }
         }
 
@@ -160,7 +170,7 @@ abstract class LukuluDatabase : RoomDatabase() {
                     LukuluDatabase::class.java,
                     "lukulu_hq.db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { INSTANCE = it }
             }
@@ -186,6 +196,9 @@ object SeedDataManager {
                     importBackupJson(db, raw, replaceExisting = false)
                 }
             }
+            runCatching {
+                mergeSymphonicCatalogCsv(context, db)
+            }
 
             if (db.inviteDao().count() == 0) {
                 db.inviteDao().insertAll(defaultInvites())
@@ -205,10 +218,161 @@ object SeedDataManager {
             if (db.approvalDao().count() == 0) {
                 db.approvalDao().insertAll(defaultApprovals())
             }
-            if (db.integrationConnectionDao().count() == 0) {
-                db.integrationConnectionDao().insertAll(defaultIntegrations())
+            val existingConns = db.integrationConnectionDao().getAllSnapshot().associateBy { it.id }
+            val defaults = defaultIntegrations()
+            if (existingConns.isEmpty()) {
+                db.integrationConnectionDao().insertAll(defaults)
+            } else {
+                val toUpsert = defaults.filter { it.id !in existingConns }
+                if (toUpsert.isNotEmpty()) {
+                    db.integrationConnectionDao().insertAll(toUpsert)
+                }
             }
         }
+    }
+
+    private suspend fun mergeSymphonicCatalogCsv(context: Context, db: LukuluDatabase) {
+        val raw = context.assets.open("symphonic_catalog.csv").bufferedReader().use { it.readText() }
+        val lines = raw.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        if (lines.size <= 1) return
+
+        val headerCols = parseCsvRow(lines.first()).map { it.trim().lowercase() }
+        val existingTracks = db.trackDao().getAllSnapshot()
+        val byIsrc = existingTracks
+            .filter { it.isrc.isNotBlank() && !it.isrc.equals("TBC", ignoreCase = true) }
+            .associateBy { IsrcValidator.normalize(it.isrc) }
+            .toMutableMap()
+        val byTitle = existingTracks
+            .groupBy { it.title.trim().lowercase() }
+            .toMutableMap()
+
+        val toUpsert = ArrayList<TrackEntity>()
+        lines.drop(1).forEachIndexed { idx, line ->
+            val cols = parseCsvRow(line)
+            val candidate = trackFromSymphonicRow(headerCols, cols, idx) ?: return@forEachIndexed
+            val normIsrc = IsrcValidator.normalize(candidate.isrc)
+            val byExactIsrc = if (normIsrc.isNotBlank()) byIsrc[normIsrc] else null
+            if (byExactIsrc != null) {
+                if (byExactIsrc.upc.isBlank() || byExactIsrc.genre.isBlank() || byExactIsrc.releaseDate.isBlank()) {
+                    val updated = byExactIsrc.copy(
+                        upc = byExactIsrc.upc.ifBlank { candidate.upc },
+                        genre = byExactIsrc.genre.ifBlank { candidate.genre },
+                        releaseDate = byExactIsrc.releaseDate.ifBlank { candidate.releaseDate },
+                        notes = byExactIsrc.notes.ifBlank { candidate.notes }
+                    )
+                    toUpsert.add(updated)
+                    byIsrc[normIsrc] = updated
+                }
+                return@forEachIndexed
+            }
+
+            val titleKey = candidate.title.trim().lowercase()
+            val titleMatches = byTitle[titleKey].orEmpty()
+            val incompleteMatch = titleMatches.firstOrNull {
+                it.isrc.isBlank() || it.isrc.equals("TBC", ignoreCase = true) || it.upc.isBlank()
+            }
+            if (incompleteMatch != null) {
+                val updated = incompleteMatch.copy(
+                    isrc = incompleteMatch.isrc.takeIf { it.isNotBlank() && !it.equals("TBC", ignoreCase = true) } ?: normIsrc,
+                    upc = incompleteMatch.upc.ifBlank { candidate.upc },
+                    genre = incompleteMatch.genre.ifBlank { candidate.genre },
+                    releaseDate = incompleteMatch.releaseDate.ifBlank { candidate.releaseDate },
+                    stage = if (incompleteMatch.stage == "Planning" && candidate.stage == "Released") "Released" else incompleteMatch.stage,
+                    notes = incompleteMatch.notes.ifBlank { candidate.notes }
+                )
+                toUpsert.add(updated)
+                if (normIsrc.isNotBlank()) byIsrc[normIsrc] = updated
+            } else if (titleMatches.none { it.artist.contains(candidate.artist.substringBefore(",").trim(), ignoreCase = true) }) {
+                toUpsert.add(candidate)
+                if (normIsrc.isNotBlank()) byIsrc[normIsrc] = candidate
+                byTitle[titleKey] = titleMatches + candidate
+            }
+        }
+        toUpsert.chunked(200).forEach { db.trackDao().insertAll(it) }
+    }
+
+    fun trackFromSymphonicRow(headerCols: List<String>, cols: List<String>, rowIdx: Int): TrackEntity? {
+        fun col(name: String, fallbackIdx: Int): String {
+            val idx = headerCols.indexOf(name)
+            return (if (idx >= 0) cols.getOrNull(idx) else cols.getOrNull(fallbackIdx)).orEmpty().trim()
+        }
+        val songName = col("song name", 11).ifBlank { col("release name", 3) }
+        if (songName.isBlank()) return null
+
+        val mixVersion = col("mix version", 12)
+        val fullTitle = if (mixVersion.isNotBlank() && !songName.contains(mixVersion, ignoreCase = true)) {
+            "$songName ($mixVersion)"
+        } else {
+            songName
+        }
+
+        val primaryArtists = col("primary artists", 13).ifBlank { col("release artist", 5) }.ifBlank { "DJ Nastor" }
+        val feat = col("featuring artists", 14)
+        val fullArtist = if (feat.isNotBlank()) "$primaryArtists feat. $feat" else primaryArtists
+
+        val catalogNo = col("catalog #", 1)
+        val labelName = col("label name", 0)
+        val upc = col("upc", 2)
+        val releaseDate = col("release date", 6)
+        val isrc = IsrcValidator.normalize(col("isrc", 10))
+        val genre = col("song subgenre", 18)
+            .ifBlank { col("release subgenre", 8) }
+            .ifBlank { col("song genre", 17) }
+            .ifBlank { col("release genre", 7) }
+            .ifBlank { "Afro House" }
+        val releaseName = col("release name", 3)
+        val length = col("track length", 16)
+        val stage = if (releaseDate >= "2026-07-01") "Scheduled" else "Released"
+
+        val idSlug = listOf(catalogNo, isrc.ifBlank { rowIdx.toString() })
+            .filter { it.isNotBlank() }
+            .joinToString("-")
+            .replace(Regex("[^a-zA-Z0-9_-]"), "_")
+
+        val notes = listOfNotNull(
+            labelName.takeIf { it.isNotBlank() },
+            catalogNo.takeIf { it.isNotBlank() }?.let { "Cat $it" },
+            releaseName.takeIf { it.isNotBlank() && !it.equals(songName, ignoreCase = true) }?.let { "Release: $it" },
+            length.takeIf { it.isNotBlank() }
+        ).joinToString(" • ")
+
+        return TrackEntity(
+            id = "sym-$idSlug",
+            title = fullTitle,
+            artist = fullArtist,
+            isrc = isrc,
+            releaseDate = releaseDate,
+            genre = genre,
+            upc = upc,
+            stage = stage,
+            notes = notes
+        )
+    }
+
+    fun parseCsvRow(line: String): List<String> {
+        val out = ArrayList<String>()
+        val cur = StringBuilder()
+        var inQuotes = false
+        var i = 0
+        while (i < line.length) {
+            val ch = line[i]
+            if (ch == '"') {
+                if (inQuotes && i + 1 < line.length && line[i + 1] == '"') {
+                    cur.append('"')
+                    i++
+                } else {
+                    inQuotes = !inQuotes
+                }
+            } else if (ch == ',' && !inQuotes) {
+                out.add(cur.toString())
+                cur.clear()
+            } else {
+                cur.append(ch)
+            }
+            i++
+        }
+        out.add(cur.toString())
+        return out
     }
 
     suspend fun importBackupJson(db: LukuluDatabase, rawJson: String, replaceExisting: Boolean): Pair<Int, Int> {
@@ -449,6 +613,54 @@ object SeedDataManager {
 
     private fun defaultIntegrations() = listOf(
         IntegrationConnectionEntity(
+            id = "int-google-pushplay",
+            name = "Push Play Music / Google Hub",
+            category = "Google Login",
+            summary = "Primary Google OAuth account linked across Play, YouTube & portals",
+            endpointUrl = ActiveUrls.GOOGLE_ACCOUNTS,
+            actionType = "GOOGLE_PUSHPLAY",
+            targetHandle = LabelReferenceData.PRIMARY_PORTAL_EMAIL,
+            status = "Active",
+            liveDetail = "Primary sign-in: googlepushplaymusic@gmail.com",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
+        ),
+        IntegrationConnectionEntity(
+            id = "int-google-phushiplan",
+            name = "Phushi Plan Google Account",
+            category = "Google Login",
+            summary = "Founder & publishing Google account (phushiplan@gmail.com)",
+            endpointUrl = ActiveUrls.GOOGLE_ACCOUNTS,
+            actionType = "GOOGLE_PHUSHIPLAN",
+            targetHandle = LabelReferenceData.PHUSHI_PLAN_EMAIL,
+            status = "Active",
+            liveDetail = "Linked founder login: phushiplan@gmail.com",
+            accountHint = LabelReferenceData.PHUSHI_PLAN_EMAIL
+        ),
+        IntegrationConnectionEntity(
+            id = "int-play-console",
+            name = "Google Play / Push Play Console",
+            category = "Google Login",
+            summary = "App distribution & linked Google Play developer/music account",
+            endpointUrl = ActiveUrls.GOOGLE_PLAY_CONSOLE,
+            actionType = "OPEN_URL",
+            targetHandle = LabelReferenceData.PRIMARY_PORTAL_EMAIL,
+            status = "Active",
+            liveDetail = "Sign in with googlepushplaymusic@gmail.com",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
+        ),
+        IntegrationConnectionEntity(
+            id = "int-youtube-studio",
+            name = "YouTube Studio & Content ID",
+            category = "Distribution",
+            summary = "Official artist channel, Content ID & music video uploads",
+            endpointUrl = ActiveUrls.YOUTUBE_STUDIO,
+            actionType = "OPEN_URL",
+            targetHandle = LabelReferenceData.PRIMARY_PORTAL_EMAIL,
+            status = "Active",
+            liveDetail = "Linked via googlepushplaymusic@gmail.com",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
+        ),
+        IntegrationConnectionEntity(
             id = "int-github",
             name = "GitHub (DjNastor/Lukulu-office)",
             category = "Workspace",
@@ -457,7 +669,8 @@ object SeedDataManager {
             actionType = "GITHUB_SYNC",
             targetHandle = ActiveUrls.GITHUB_ISSUE_10,
             status = "Active",
-            liveDetail = "Tap Verify or Sync GitHub for live repo & issues"
+            liveDetail = "Tap Verify or Sync GitHub for live repo & issues",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
         ),
         IntegrationConnectionEntity(
             id = "int-drive",
@@ -468,7 +681,8 @@ object SeedDataManager {
             actionType = "OPEN_URL",
             targetHandle = ActiveUrls.DRIVE_WORKSPACE,
             status = "Active",
-            liveDetail = "Permanent shared Drive workspace link"
+            liveDetail = "Permanent shared Drive workspace link",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
         ),
         IntegrationConnectionEntity(
             id = "int-gmail-label",
@@ -479,7 +693,8 @@ object SeedDataManager {
             actionType = "EMAIL",
             targetHandle = "lukulurecordings@gmail.com",
             status = "Active",
-            liveDetail = "Opens Android email composer with pre-filled brief"
+            liveDetail = "Opens Android email composer with pre-filled brief",
+            accountHint = "lukulurecordings@gmail.com"
         ),
         IntegrationConnectionEntity(
             id = "int-gmail-sakhile",
@@ -490,7 +705,8 @@ object SeedDataManager {
             actionType = "EMAIL",
             targetHandle = "sakhile@contentca.co.za",
             status = "Active",
-            liveDetail = "Direct invoice email composer ready"
+            liveDetail = "Direct invoice email composer ready",
+            accountHint = "lukulurecordings@gmail.com"
         ),
         IntegrationConnectionEntity(
             id = "int-gmail-warren",
@@ -501,7 +717,8 @@ object SeedDataManager {
             actionType = "EMAIL",
             targetHandle = "warren@expand.co.za",
             status = "Active",
-            liveDetail = "Direct client email + Drive handoff"
+            liveDetail = "Direct client email + Drive handoff",
+            accountHint = "nastor@expand.co.za"
         ),
         IntegrationConnectionEntity(
             id = "int-calendar",
@@ -512,7 +729,8 @@ object SeedDataManager {
             actionType = "CALENDAR",
             targetHandle = "Lukulu HQ Schedule",
             status = "Active",
-            liveDetail = "Native CalendarContract event insertion + ICS export"
+            liveDetail = "Native CalendarContract event insertion + ICS export",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
         ),
         IntegrationConnectionEntity(
             id = "int-contacts",
@@ -523,7 +741,8 @@ object SeedDataManager {
             actionType = "CONTACTS",
             targetHandle = "DJ Nastor / Lukulu Contacts",
             status = "Active",
-            liveDetail = "Native ContactsContract insert intent"
+            liveDetail = "Native ContactsContract insert intent",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
         ),
         IntegrationConnectionEntity(
             id = "int-symphonic",
@@ -533,7 +752,8 @@ object SeedDataManager {
             endpointUrl = ActiveUrls.SYMPHONIC,
             actionType = "OPEN_URL",
             targetHandle = ActiveUrls.SYMPHONIC,
-            status = "Active"
+            status = "Active",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
         ),
         IntegrationConnectionEntity(
             id = "int-spotify",
@@ -543,7 +763,8 @@ object SeedDataManager {
             endpointUrl = ActiveUrls.SPOTIFY_ARTIST,
             actionType = "OPEN_URL",
             targetHandle = ActiveUrls.SPOTIFY_ARTIST,
-            status = "Active"
+            status = "Active",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
         ),
         IntegrationConnectionEntity(
             id = "int-labelradar",
@@ -553,7 +774,8 @@ object SeedDataManager {
             endpointUrl = ActiveUrls.LABELRADAR,
             actionType = "OPEN_URL",
             targetHandle = ActiveUrls.LABELRADAR,
-            status = "Active"
+            status = "Active",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
         ),
         IntegrationConnectionEntity(
             id = "int-samro",
@@ -563,7 +785,8 @@ object SeedDataManager {
             endpointUrl = ActiveUrls.SAMRO,
             actionType = "OPEN_URL",
             targetHandle = ActiveUrls.SAMRO,
-            status = "Active"
+            status = "Active",
+            accountHint = "lukulurecordings@gmail.com"
         ),
         IntegrationConnectionEntity(
             id = "int-capasso",
@@ -573,7 +796,8 @@ object SeedDataManager {
             endpointUrl = ActiveUrls.CAPASSO,
             actionType = "OPEN_URL",
             targetHandle = ActiveUrls.CAPASSO,
-            status = "Active"
+            status = "Active",
+            accountHint = "lukulurecordings@gmail.com"
         ),
         IntegrationConnectionEntity(
             id = "int-sampra",
@@ -583,7 +807,8 @@ object SeedDataManager {
             endpointUrl = ActiveUrls.SAMPRA,
             actionType = "OPEN_URL",
             targetHandle = ActiveUrls.SAMPRA,
-            status = "Active"
+            status = "Active",
+            accountHint = "lukulurecordings@gmail.com"
         ),
         IntegrationConnectionEntity(
             id = "int-metricool",
@@ -593,7 +818,8 @@ object SeedDataManager {
             endpointUrl = ActiveUrls.METRICOOL,
             actionType = "OPEN_URL",
             targetHandle = ActiveUrls.METRICOOL,
-            status = "Active"
+            status = "Active",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
         ),
         IntegrationConnectionEntity(
             id = "int-airtable",
@@ -603,7 +829,8 @@ object SeedDataManager {
             endpointUrl = ActiveUrls.AIRTABLE,
             actionType = "OPEN_URL",
             targetHandle = ActiveUrls.AIRTABLE,
-            status = "Active"
+            status = "Active",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
         ),
         IntegrationConnectionEntity(
             id = "int-paradise",
@@ -613,7 +840,8 @@ object SeedDataManager {
             endpointUrl = ActiveUrls.PARADISE_DIRECT,
             actionType = "OPEN_URL",
             targetHandle = ActiveUrls.PARADISE_DIRECT,
-            status = "Active"
+            status = "Active",
+            accountHint = "lukulurecordings@gmail.com"
         ),
         IntegrationConnectionEntity(
             id = "int-lar-web",
@@ -623,7 +851,8 @@ object SeedDataManager {
             endpointUrl = ActiveUrls.LAR_MAIN_WEB,
             actionType = "OPEN_URL",
             targetHandle = ActiveUrls.LAR_MAIN_WEB,
-            status = "Active"
+            status = "Active",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
         ),
         IntegrationConnectionEntity(
             id = "int-lukulu-web",
@@ -633,7 +862,8 @@ object SeedDataManager {
             endpointUrl = ActiveUrls.LUKULU_WEB,
             actionType = "OPEN_URL",
             targetHandle = ActiveUrls.LUKULU_WEB,
-            status = "Active"
+            status = "Active",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
         ),
         IntegrationConnectionEntity(
             id = "int-lovable",
@@ -643,7 +873,8 @@ object SeedDataManager {
             endpointUrl = ActiveUrls.LOVABLE_PROJECT,
             actionType = "OPEN_URL",
             targetHandle = ActiveUrls.LOVABLE_PROJECT,
-            status = "Active"
+            status = "Active",
+            accountHint = LabelReferenceData.PRIMARY_PORTAL_EMAIL
         )
     )
 }

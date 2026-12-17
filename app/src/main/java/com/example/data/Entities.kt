@@ -102,7 +102,8 @@ data class WorkspaceProfileEntity(
     val sprintEndDate: String = "",
     val frequency: String = "Daily",
     val selectedOrgsCsv: String = "SAMRO Work,CAPASSO",
-    val checklistCsv: String = "true,false,false,false,false"
+    val checklistCsv: String = "true,false,false,false,false",
+    val portalLoginEmail: String = "googlepushplaymusic@gmail.com"
 )
 
 @Entity(
@@ -182,5 +183,7 @@ data class IntegrationConnectionEntity(
     val status: String,
     val latencyMs: Int = 0,
     val lastCheckedIso: String = "",
-    val liveDetail: String = ""
+    val liveDetail: String = "",
+    val accountHint: String = "googlepushplaymusic@gmail.com",
+    val sessionVerified: Boolean = false
 )

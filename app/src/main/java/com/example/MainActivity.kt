@@ -65,6 +65,7 @@ import com.example.ai.configureAppCheck
 import com.example.cloud.attemptAutoSignIn
 import com.example.cloud.authStateFlow
 import com.example.cloud.signOutGoogle
+import com.example.cloud.switchGoogleAccount
 import com.example.ui.ExportShareEvent
 import com.example.ui.IntelligenceViewModel
 import com.example.ui.LukuluViewModel
@@ -147,12 +148,22 @@ class MainActivity : ComponentActivity() {
                         )
                         val aiVm: IntelligenceViewModel = viewModel(
                             key = "ai_${activeUser.uid}",
-                            factory = IntelligenceViewModel.Factory(app.repository, app.aiService)
+                            factory = IntelligenceViewModel.Factory(app.repository, app.cloudRepository, app.aiService)
                         )
                         LukuluAppRoot(
                             viewModel = vm,
                             intelligenceViewModel = aiVm,
                             userEmail = activeUser.email.orEmpty(),
+                            onSwitchGoogleAccount = {
+                                switchGoogleAccount(
+                                    context = context,
+                                    credentialManager = credentialManager,
+                                    scope = scope,
+                                    onAuthError = { msg ->
+                                        Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                                    }
+                                )
+                            },
                             onSignOut = {
                                 signOutGoogle(credentialManager, scope)
                             }
@@ -176,6 +187,7 @@ private fun LukuluAppRoot(
     viewModel: LukuluViewModel,
     intelligenceViewModel: IntelligenceViewModel,
     userEmail: String,
+    onSwitchGoogleAccount: () -> Unit,
     onSignOut: () -> Unit
 ) {
     val context = LocalContext.current
@@ -223,6 +235,8 @@ private fun LukuluAppRoot(
     val researchPrompt by intelligenceViewModel.researchPrompt.collectAsStateWithLifecycle()
     val researchState by intelligenceViewModel.researchState.collectAsStateWithLifecycle()
     val savedReports by intelligenceViewModel.savedReports.collectAsStateWithLifecycle()
+    val researchSyncSummaries by intelligenceViewModel.researchSyncSummaries.collectAsStateWithLifecycle()
+    val isSyncingResearchDb by intelligenceViewModel.isSyncingResearchDb.collectAsStateWithLifecycle()
     val selectedBatch by intelligenceViewModel.selectedBatch.collectAsStateWithLifecycle()
     val decideState by intelligenceViewModel.decideState.collectAsStateWithLifecycle()
     val savedAudits by intelligenceViewModel.savedAudits.collectAsStateWithLifecycle()
@@ -444,8 +458,14 @@ private fun LukuluAppRoot(
                             DashboardScreen(
                                 trackCount = trackCount,
                                 openTaskCount = openTaskCount,
+                                doneTaskCount = doneTaskCount,
                                 pendingApprovalCount = approvals.count { it.status == "Pending" },
                                 radioPitchCount = radioPitches.size,
+                                tracks = tracks,
+                                brandDeals = brandDeals,
+                                radioPitches = radioPitches,
+                                integrations = integrations,
+                                isCheckingConnections = isCheckingConnections,
                                 openTasksPreview = openTasksPreview,
                                 profile = profile,
                                 userEmail = userEmail,
@@ -456,6 +476,10 @@ private fun LukuluAppRoot(
                                 },
                                 onToggleTask = { viewModel.toggleTask(it) },
                                 onExportIcs = { viewModel.exportTasksIcs() },
+                                onVerifyAllConnections = { viewModel.verifyAllConnections() },
+                                onTogglePortalSessionVerified = { viewModel.togglePortalSessionVerified(it) },
+                                onSyncGitHub = { viewModel.syncGitHubRepo() },
+                                onSwitchGoogleAccount = onSwitchGoogleAccount,
                                 onOpenRadioPlug = { navController.navigate(RadioPlugRoute) },
                                 onOpenApprovalsReports = { navController.navigate(ApprovalsReportsRoute) },
                                 onOpenForms = { navigateTopLevel(FormsRoute) },
@@ -591,6 +615,9 @@ private fun LukuluAppRoot(
                                 },
                                 onVerifyAllConnections = { viewModel.verifyAllConnections() },
                                 onVerifySingleConnection = { viewModel.verifySingleConnection(it) },
+                                onTogglePortalSessionVerified = { viewModel.togglePortalSessionVerified(it) },
+                                onSetPortalLoginEmail = { viewModel.setPortalLoginEmail(it) },
+                                onSwitchGoogleAccount = onSwitchGoogleAccount,
                                 onSyncGitHub = { viewModel.syncGitHubRepo() },
                                 onSignOut = onSignOut
                             )
@@ -625,6 +652,8 @@ private fun LukuluAppRoot(
             researchPrompt = researchPrompt,
             researchState = researchState,
             savedReports = savedReports,
+            researchSyncSummaries = researchSyncSummaries,
+            isSyncingResearchDb = isSyncingResearchDb,
             selectedBatch = selectedBatch,
             decideState = decideState,
             savedAudits = savedAudits,
@@ -658,6 +687,15 @@ private fun LukuluAppRoot(
             onOpenSavedReport = { intelligenceViewModel.openSavedReport(it) },
             onDeleteSavedReport = { intelligenceViewModel.deleteResearchReport(it) },
             onCreateTaskFromReport = { intelligenceViewModel.createTaskFromResearch(it) },
+            onSyncReportToDb = { intelligenceViewModel.syncReportToDatabase(it) },
+            onOpenRadioPlug = {
+                intelligenceViewModel.closeLauncher()
+                navController.navigate(RadioPlugRoute)
+            },
+            onOpenInvites = {
+                intelligenceViewModel.closeLauncher()
+                navController.navigate(InviteFollowUpRoute)
+            },
             onRunDecisionBatch = { intelligenceViewModel.runDecisionBatch(it) },
             onApplyDecisionAudit = { intelligenceViewModel.applyDecisionAudit(it) }
         )

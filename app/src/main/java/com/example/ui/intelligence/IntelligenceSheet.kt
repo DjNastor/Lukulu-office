@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.cloud.ResearchSyncSummary
 import com.example.data.DecisionAuditEntity
 import com.example.data.DecisionBatchType
 import com.example.data.IntelligenceMode
@@ -75,6 +76,8 @@ fun IntelligenceSheet(
     researchPrompt: String,
     researchState: ResearchUiState,
     savedReports: List<ResearchReportEntity>,
+    researchSyncSummaries: Map<String, ResearchSyncSummary>,
+    isSyncingResearchDb: Boolean,
     selectedBatch: DecisionBatchType,
     decideState: DecideUiState,
     savedAudits: List<DecisionAuditEntity>,
@@ -93,6 +96,9 @@ fun IntelligenceSheet(
     onOpenSavedReport: (ResearchReportEntity) -> Unit,
     onDeleteSavedReport: (String) -> Unit,
     onCreateTaskFromReport: (ResearchReportEntity) -> Unit,
+    onSyncReportToDb: (ResearchReportEntity) -> Unit,
+    onOpenRadioPlug: () -> Unit,
+    onOpenInvites: () -> Unit,
     onRunDecisionBatch: (DecisionBatchType) -> Unit,
     onApplyDecisionAudit: (DecisionAuditEntity) -> Unit
 ) {
@@ -225,13 +231,18 @@ fun IntelligenceSheet(
                         promptText = researchPrompt,
                         researchState = researchState,
                         savedReports = savedReports,
+                        syncSummaries = researchSyncSummaries,
+                        isSyncingDb = isSyncingResearchDb,
                         parseCitations = parseCitations,
                         onSelectPreset = onSelectResearchPreset,
                         onPromptChange = onResearchPromptChange,
                         onStartResearch = onStartResearch,
                         onOpenSavedReport = onOpenSavedReport,
                         onDeleteSavedReport = onDeleteSavedReport,
-                        onCreateTaskFromReport = onCreateTaskFromReport
+                        onCreateTaskFromReport = onCreateTaskFromReport,
+                        onSyncReportToDb = onSyncReportToDb,
+                        onOpenRadioPlug = onOpenRadioPlug,
+                        onOpenInvites = onOpenInvites
                     )
                     IntelligenceMode.DECIDE -> ScoreDecideTab(
                         selectedBatch = selectedBatch,

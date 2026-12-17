@@ -84,6 +84,23 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["userId", "title", "stage", "createdAt", "updatedAt"]
+    },
+    "InviteCloud": {
+      "title": "InviteCloud",
+      "description": "Cloud-synced daily curator schedule, DJ contact, and pitch follow-up record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "platform": { "type": "string" },
+        "dateInvited": { "type": "string" },
+        "source": { "type": "string" },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["Invited", "Followed Up", "Accepted", "Declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "platform", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -106,6 +123,10 @@
     "/users/{userId}/tracks/{trackId}": {
       "schema": { "$ref": "#/entities/TrackCloud" },
       "description": "Per-user cloud-synced track updates and new releases."
+    },
+    "/users/{userId}/invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/InviteCloud" },
+      "description": "Per-user cloud-synced daily curator schedules and follow-ups."
     }
   }
 }

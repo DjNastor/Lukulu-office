@@ -297,6 +297,28 @@ class LukuluViewModel(
                     }
                 }
         }
+
+        viewModelScope.launch {
+            cloudRepository.observeInvites(currentUserId)
+                .catch { e ->
+                    if (e is CancellationException) throw e
+                }
+                .collect { cloudList ->
+                    cloudList.forEach { item ->
+                        repository.upsertInvite(
+                            InviteEntity(
+                                id = item.id,
+                                name = item.name,
+                                platform = item.platform,
+                                dateInvited = item.dateInvited,
+                                source = item.source,
+                                notes = item.notes,
+                                status = item.status
+                            )
+                        )
+                    }
+                }
+        }
     }
 
     fun saveTrack(
@@ -443,41 +465,49 @@ class LukuluViewModel(
         }
     }
 
-    // Invites CRM
+    // Invites CRM + Cloud Sync
     fun addInvite(name: String, platform: String, dateInvited: String, source: String, notes: String) {
         if (name.isBlank()) return
         viewModelScope.launch {
-            repository.upsertInvite(
-                InviteEntity(
-                    id = UUID.randomUUID().toString().take(8),
-                    name = name.trim(),
-                    platform = platform,
-                    dateInvited = dateInvited.ifBlank { LocalDate.now().toString() },
-                    source = source.trim(),
-                    notes = notes.trim(),
-                    status = "Invited"
-                )
+            val invite = InviteEntity(
+                id = UUID.randomUUID().toString().take(8),
+                name = name.trim(),
+                platform = platform,
+                dateInvited = dateInvited.ifBlank { LocalDate.now().toString() },
+                source = source.trim(),
+                notes = notes.trim(),
+                status = "Invited"
             )
-            _exportEvents.emit(ExportShareEvent.ToastMessage("Invite logged for ${name.trim()}"))
+            repository.upsertInvite(invite)
+            cloudRepository.upsertInvite(invite)
+            _exportEvents.emit(ExportShareEvent.ToastMessage("Invite logged & synced for ${invite.name}"))
         }
     }
 
     fun updateInviteStatus(id: String, status: String) {
         viewModelScope.launch {
             repository.updateInviteStatus(id, status)
+            repository.getInvitesSnapshot().firstOrNull { it.id == id }?.let {
+                cloudRepository.upsertInvite(it)
+            }
         }
     }
 
     fun markInvitesFollowedUp(ids: List<String>) {
         viewModelScope.launch {
             repository.markInvitesFollowedUp(ids)
-            _exportEvents.emit(ExportShareEvent.ToastMessage("Marked ${ids.size} invites Followed Up"))
+            val idSet = ids.toSet()
+            repository.getInvitesSnapshot().filter { it.id in idSet }.forEach {
+                cloudRepository.upsertInvite(it)
+            }
+            _exportEvents.emit(ExportShareEvent.ToastMessage("Marked ${ids.size} invites Followed Up & synced"))
         }
     }
 
     fun deleteInvite(id: String) {
         viewModelScope.launch {
             repository.deleteInvite(id)
+            cloudRepository.deleteInvite(id)
         }
     }
 
@@ -605,12 +635,15 @@ class LukuluViewModel(
             _isCheckingConnections.value = true
             val res = ConnectionEngine.verifyEndpoint(item.endpointUrl)
             val stamp = Instant.now().toString().take(19)
+            val matchedGoogleSession = res.reachable &&
+                item.accountHint.equals(currentUserEmail, ignoreCase = true)
             repository.upsertIntegration(
                 item.copy(
                     status = if (res.reachable) "LIVE" else "OFFLINE",
                     latencyMs = res.latencyMs,
                     lastCheckedIso = stamp,
-                    liveDetail = res.detail
+                    liveDetail = res.detail,
+                    sessionVerified = item.sessionVerified || matchedGoogleSession
                 )
             )
             _isCheckingConnections.value = false
@@ -627,11 +660,14 @@ class LukuluViewModel(
                 val probes = currentList.map { item ->
                     async {
                         val res = ConnectionEngine.verifyEndpoint(item.endpointUrl)
+                        val matchedGoogleSession = res.reachable &&
+                            item.accountHint.equals(currentUserEmail, ignoreCase = true)
                         item.copy(
                             status = if (res.reachable) "LIVE" else "OFFLINE",
                             latencyMs = res.latencyMs,
                             lastCheckedIso = stamp,
-                            liveDetail = res.detail
+                            liveDetail = res.detail,
+                            sessionVerified = item.sessionVerified || matchedGoogleSession
                         )
                     }
                 }
@@ -640,10 +676,46 @@ class LukuluViewModel(
             val gh = ConnectionEngine.fetchGitHubRepoAndIssues()
             _gitHubSync.value = gh
             _isCheckingConnections.value = false
-            val liveCount = repository.getIntegrationsSnapshot().count { it.status == "LIVE" }
+            val snapshot = repository.getIntegrationsSnapshot()
+            val liveCount = snapshot.count { it.status == "LIVE" }
+            val loggedInCount = snapshot.count { it.sessionVerified }
             _exportEvents.emit(
-                ExportShareEvent.ToastMessage("Verified $liveCount/${currentList.size} live connections" + if (gh.ok) " • GitHub synced" else "")
+                ExportShareEvent.ToastMessage("Verified $liveCount/${currentList.size} live • $loggedInCount logged in" + if (gh.ok) " • GitHub synced" else "")
             )
+        }
+    }
+
+    fun togglePortalSessionVerified(item: IntegrationConnectionEntity) {
+        viewModelScope.launch {
+            val nextVerified = !item.sessionVerified
+            val stamp = Instant.now().toString().take(19)
+            repository.upsertIntegration(
+                item.copy(
+                    sessionVerified = nextVerified,
+                    lastCheckedIso = stamp,
+                    liveDetail = if (nextVerified) {
+                        "Logged in verified (${item.accountHint})"
+                    } else {
+                        "Session verification cleared"
+                    }
+                )
+            )
+            _exportEvents.emit(
+                ExportShareEvent.ToastMessage(
+                    if (nextVerified) "${item.name}: Logged in verified ✓" else "${item.name}: Marked sign-in needed"
+                )
+            )
+        }
+    }
+
+    fun setPortalLoginEmail(email: String) {
+        val clean = email.trim()
+        if (clean.isBlank()) return
+        viewModelScope.launch {
+            val current = profile.value
+            val updated = current.copy(portalLoginEmail = clean)
+            repository.updateProfile(updated)
+            _exportEvents.emit(ExportShareEvent.ToastMessage("Active portal login set to $clean"))
         }
     }
 
@@ -652,7 +724,7 @@ class LukuluViewModel(
             _isCheckingConnections.value = true
             val gh = ConnectionEngine.fetchGitHubRepoAndIssues()
             _gitHubSync.value = gh
-            val ghConn = repository.getIntegrationsSnapshot().firstOrNull { it.id == "conn-github" }
+            val ghConn = repository.getIntegrationsSnapshot().firstOrNull { it.id == "int-github" }
             if (ghConn != null) {
                 repository.upsertIntegration(
                     ghConn.copy(
@@ -686,7 +758,8 @@ class LukuluViewModel(
             }.onSuccess { text ->
                 onDraftReady(text)
             }.onFailure { err ->
-                _exportEvents.emit(ExportShareEvent.ToastMessage("AI pitch draft failed: ${err.localizedMessage}"))
+                if (err is CancellationException) throw err
+                _exportEvents.emit(ExportShareEvent.ToastMessage("AI pitch draft failed: ${aiService.readableAiErrorMessage(err)}"))
             }
             _aiDraftBusy.value = false
         }
@@ -707,7 +780,8 @@ class LukuluViewModel(
                 onDraftReady(text)
                 _exportEvents.emit(ExportShareEvent.ToastMessage("AI copy updated for ${post.topic}"))
             }.onFailure { err ->
-                _exportEvents.emit(ExportShareEvent.ToastMessage("AI rewrite failed: ${err.localizedMessage}"))
+                if (err is CancellationException) throw err
+                _exportEvents.emit(ExportShareEvent.ToastMessage("AI rewrite failed: ${aiService.readableAiErrorMessage(err)}"))
             }
             _aiDraftBusy.value = false
         }
@@ -733,7 +807,10 @@ class LukuluViewModel(
             """.trimIndent()
             runCatching { aiService.generateOpsBrief(stats) }
                 .onSuccess { brief -> _opsBriefState.value = OpsBriefUiState.Ready(brief) }
-                .onFailure { err -> _opsBriefState.value = OpsBriefUiState.Error(err.localizedMessage ?: "Brief generation failed") }
+                .onFailure { err ->
+                    if (err is CancellationException) throw err
+                    _opsBriefState.value = OpsBriefUiState.Error(aiService.readableAiErrorMessage(err))
+                }
         }
     }
 

@@ -6,6 +6,7 @@ import androidx.annotation.Keep
 import com.example.R
 import com.example.data.ApprovalItemEntity
 import com.example.data.BrandDealEntity
+import com.example.data.InviteEntity
 import com.example.data.RadioPitchEntity
 import com.example.data.TrackEntity
 import com.example.data.WorkspaceProfileEntity
@@ -151,6 +152,21 @@ data class TrackCloud(
     @ServerTimestamp val updatedAt: Timestamp? = null
 )
 
+@Keep
+@IgnoreExtraProperties
+data class InviteCloud(
+    @DocumentId val id: String = "",
+    val userId: String = "",
+    val name: String = "",
+    val platform: String = "Playlist",
+    val dateInvited: String = "",
+    val source: String = "",
+    val notes: String = "",
+    val status: String = "Invited",
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+)
+
 class FirestoreSyncRepository(
     private val db: FirebaseFirestore,
     private val auth: FirebaseAuth = Firebase.auth
@@ -228,6 +244,23 @@ class FirestoreSyncRepository(
             db.collection("users").document(userId).collection("tracks")
                 .snapshots()
                 .map { snap -> snap.toObjects(TrackCloud::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
+                .catch { error ->
+                    val fsErr = generateSequence(error) { it.cause }.filterIsInstance<FirebaseFirestoreException>().firstOrNull()
+                    if (fsErr == null && error is CancellationException) throw error
+                    if (auth.currentUser?.uid == userId) {
+                        handleFirestoreError(fsErr ?: error, OperationType.LIST, path)
+                    }
+                    throw error
+                }
+        )
+    }
+
+    fun observeInvites(userId: String): Flow<List<InviteCloud>> = flow {
+        val path = "users/$userId/invites"
+        emitAll(
+            db.collection("users").document(userId).collection("invites")
+                .snapshots()
+                .map { snap -> snap.toObjects(InviteCloud::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
                 .catch { error ->
                     val fsErr = generateSequence(error) { it.cause }.filterIsInstance<FirebaseFirestoreException>().firstOrNull()
                     if (fsErr == null && error is CancellationException) throw error
@@ -503,6 +536,71 @@ class FirestoreSyncRepository(
         return try {
             val uid = requireUserId()
             val docRef = db.collection("users").document(uid).collection("tracks").document(docId)
+            docPath = docRef.path
+            docRef.delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, docPath)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun upsertInvite(invite: InviteEntity): Result<Unit> {
+        val docId = sanitizeDocId(invite.id)
+        var docPath = "users/unauthenticated/invites/$docId"
+        return try {
+            val uid = requireUserId()
+            val validStatus = invite.status.takeIf {
+                it in setOf("Invited", "Followed Up", "Accepted", "Declined")
+            } ?: "Invited"
+            val docRef = db.collection("users").document(uid).collection("invites").document(docId)
+            docPath = docRef.path
+            val snap = docRef.get().await()
+            if (snap.exists()) {
+                docRef.update(
+                    mapOf(
+                        "name" to invite.name.ifBlank { "Curator" }.take(160),
+                        "platform" to invite.platform.ifBlank { "Playlist" }.take(80),
+                        "dateInvited" to invite.dateInvited.take(32),
+                        "source" to invite.source.take(200),
+                        "notes" to invite.notes.take(500),
+                        "status" to validStatus,
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                ).await()
+            } else {
+                docRef.set(
+                    mapOf(
+                        "userId" to uid,
+                        "name" to invite.name.ifBlank { "Curator" }.take(160),
+                        "platform" to invite.platform.ifBlank { "Playlist" }.take(80),
+                        "dateInvited" to invite.dateInvited.take(32),
+                        "source" to invite.source.take(200),
+                        "notes" to invite.notes.take(500),
+                        "status" to validStatus,
+                        "createdAt" to FieldValue.serverTimestamp(),
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    ),
+                    SetOptions.merge()
+                ).await()
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.WRITE, docPath)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteInvite(id: String): Result<Unit> {
+        val docId = sanitizeDocId(id)
+        var docPath = "users/unauthenticated/invites/$docId"
+        return try {
+            val uid = requireUserId()
+            val docRef = db.collection("users").document(uid).collection("invites").document(docId)
             docPath = docRef.path
             docRef.delete().await()
             Result.success(Unit)

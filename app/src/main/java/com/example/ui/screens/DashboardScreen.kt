@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.CalendarToday
@@ -36,6 +37,7 @@ import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Paid
 import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.SwitchAccount
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -69,10 +71,17 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.connections.ConnectionIntentHelper
+import com.example.data.ActiveUrls
+import com.example.data.BrandDealEntity
+import com.example.data.IntegrationConnectionEntity
 import com.example.data.LabelReferenceData
+import com.example.data.RadioPitchEntity
 import com.example.data.TaskEntity
+import com.example.data.TrackEntity
 import com.example.data.WorkspaceProfileEntity
 import com.example.ui.CloudSyncStatus
+import com.example.ui.components.DashboardAnalyticsCard
+import com.example.ui.components.DashboardPortalsCard
 import com.example.ui.components.LukuluGlassCard
 import com.example.ui.components.SelectablePill
 import com.example.ui.components.StatusPill
@@ -98,8 +107,14 @@ import kotlin.math.ceil
 fun DashboardScreen(
     trackCount: Int,
     openTaskCount: Int,
+    doneTaskCount: Int,
     pendingApprovalCount: Int,
     radioPitchCount: Int,
+    tracks: List<TrackEntity>,
+    brandDeals: List<BrandDealEntity>,
+    radioPitches: List<RadioPitchEntity>,
+    integrations: List<IntegrationConnectionEntity>,
+    isCheckingConnections: Boolean,
     openTasksPreview: List<TaskEntity>,
     profile: WorkspaceProfileEntity,
     userEmail: String,
@@ -108,6 +123,10 @@ fun DashboardScreen(
     onGenerateSchedule: (orgs: List<String>, freq: String, start: String, end: String) -> Unit,
     onToggleTask: (TaskEntity) -> Unit,
     onExportIcs: () -> Unit,
+    onVerifyAllConnections: () -> Unit,
+    onTogglePortalSessionVerified: (IntegrationConnectionEntity) -> Unit,
+    onSyncGitHub: () -> Unit,
+    onSwitchGoogleAccount: () -> Unit,
     onOpenRadioPlug: () -> Unit,
     onOpenApprovalsReports: () -> Unit,
     onOpenForms: () -> Unit,
@@ -270,6 +289,100 @@ fun DashboardScreen(
 
                     HorizontalDivider(
                         color = BorderLine,
+                        modifier = Modifier.padding(vertical = 12.dp)
+                    )
+
+                    // LINKED GOOGLE PORTALS ACCOUNT & SWITCHER STRIP
+                    val isPrimaryOrFounderGoogle = userEmail.equals(LabelReferenceData.PRIMARY_PORTAL_EMAIL, ignoreCase = true) ||
+                        userEmail.equals(LabelReferenceData.PHUSHI_PLAN_EMAIL, ignoreCase = true)
+                    Surface(
+                        color = CardSurfaceHigh,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, if (isPrimaryOrFounderGoogle) SuccessGreen.copy(alpha = 0.45f) else NeonLime.copy(alpha = 0.4f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("LINKED PORTALS GOOGLE LOGIN", style = MaterialTheme.typography.labelSmall, color = LabelGold)
+                                    Text(
+                                        text = "Active: ${userEmail.ifBlank { profile.portalLoginEmail }}",
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                                        color = InkPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = "Hub targets: googlepushplaymusic@gmail.com • phushiplan@gmail.com",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = InkMuted,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                StatusPill(
+                                    text = if (isPrimaryOrFounderGoogle) "LINKED ✓" else "PORTAL READY",
+                                    accentColor = if (isPrimaryOrFounderGoogle) SuccessGreen else LabelGold,
+                                    backgroundColor = (if (isPrimaryOrFounderGoogle) SuccessGreen else LabelGold).copy(alpha = 0.14f)
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedButton(
+                                    onClick = onSwitchGoogleAccount,
+                                    border = BorderStroke(1.dp, BorderStrong),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = InkPrimary),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .testTag("dashboard_switch_google_button")
+                                ) {
+                                    Icon(Icons.Default.SwitchAccount, contentDescription = null, tint = NeonLime, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.size(4.dp))
+                                    Text("Switch Google", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                }
+                                OutlinedButton(
+                                    onClick = { ConnectionIntentHelper.openUrl(context, ActiveUrls.GOOGLE_SIGNIN_PUSHPLAY) },
+                                    border = BorderStroke(1.dp, NeonLime.copy(alpha = 0.5f)),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonLime),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                    modifier = Modifier
+                                        .height(48.dp)
+                                        .testTag("dashboard_pushplay_portal_button")
+                                ) {
+                                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Spacer(Modifier.size(4.dp))
+                                    Text("PushPlay ↗", style = MaterialTheme.typography.labelSmall)
+                                }
+                                OutlinedButton(
+                                    onClick = { ConnectionIntentHelper.openUrl(context, ActiveUrls.GOOGLE_SIGNIN_PHUSHIPLAN) },
+                                    border = BorderStroke(1.dp, LabelGold.copy(alpha = 0.5f)),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = LabelGold),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                    modifier = Modifier
+                                        .height(48.dp)
+                                        .testTag("dashboard_phushiplan_portal_button")
+                                ) {
+                                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Spacer(Modifier.size(4.dp))
+                                    Text("PhushiPlan ↗", style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(
+                        color = BorderLine,
                         modifier = Modifier.padding(vertical = 14.dp)
                     )
 
@@ -304,6 +417,31 @@ fun DashboardScreen(
                         )
                     }
                 }
+            }
+
+            // DASHBOARD LABEL ANALYTICS & PIPELINE HEALTH
+            item {
+                DashboardAnalyticsCard(
+                    tracks = tracks,
+                    brandDeals = brandDeals,
+                    radioPitches = radioPitches,
+                    integrations = integrations,
+                    doneTaskCount = doneTaskCount,
+                    openTaskCount = openTaskCount,
+                    onOpenApprovalsReports = onOpenApprovalsReports
+                )
+            }
+
+            // RELEVANT PORTALS & SESSION LOGINS
+            item {
+                DashboardPortalsCard(
+                    integrations = integrations,
+                    isCheckingConnections = isCheckingConnections,
+                    onVerifyAllConnections = onVerifyAllConnections,
+                    onTogglePortalSessionVerified = onTogglePortalSessionVerified,
+                    onSyncGitHub = onSyncGitHub,
+                    onOpenEcosystemHub = onOpenEcosystemHub
+                )
             }
 
             // PRIORITY WORK QUEUE PREVIEW

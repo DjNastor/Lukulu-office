@@ -15,6 +15,7 @@ import com.google.firebase.ai.type.Schema
 import com.google.firebase.ai.type.ServerException
 import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.Tool
+import com.google.firebase.ai.type.UnknownException
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
@@ -22,6 +23,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withTimeout
@@ -76,6 +78,51 @@ data class DecisionOutputItem(
     val verdict: String,
     val rationale: String,
     val recommendedAction: String
+)
+
+data class RadioCompilerLead(
+    val station: String,
+    val compilerOrShow: String,
+    val email: String,
+    val trackSuggestion: String,
+    val followUpNotes: String
+)
+
+data class DailyCuratorLead(
+    val name: String,
+    val platform: String,
+    val scheduleSlot: String,
+    val emailOrHandle: String,
+    val source: String,
+    val notes: String
+)
+
+data class VerifiedEmailLead(
+    val email: String,
+    val ownerName: String,
+    val organization: String,
+    val role: String
+)
+
+data class ResearchBrandLead(
+    val brand: String,
+    val contactInfo: String,
+    val description: String,
+    val actionNote: String
+)
+
+data class ResearchActionTask(
+    val title: String,
+    val organization: String,
+    val notes: String
+)
+
+data class ResearchDatabaseExtractionResult(
+    val radioCompilers: List<RadioCompilerLead> = emptyList(),
+    val dailyCurators: List<DailyCuratorLead> = emptyList(),
+    val verifiedEmails: List<VerifiedEmailLead> = emptyList(),
+    val brandLeads: List<ResearchBrandLead> = emptyList(),
+    val followUpTasks: List<ResearchActionTask> = emptyList()
 )
 
 class LukuluAiService {
@@ -158,6 +205,63 @@ class LukuluAiService {
             }
         )
 
+    private val databaseSyncSchema = Schema.obj(
+        properties = mapOf(
+            "radioCompilers" to Schema.array(
+                items = Schema.obj(
+                    properties = mapOf(
+                        "station" to Schema.string(description = "Radio station or broadcast outlet name"),
+                        "compilerOrShow" to Schema.string(description = "Music compiler name, show title, or music desk"),
+                        "email" to Schema.string(description = "Verified submission email from the brief, or empty string if none explicitly verified"),
+                        "trackSuggestion" to Schema.string(description = "Best-matching Lukulu track title from the supplied catalog"),
+                        "followUpNotes" to Schema.string(description = "Submission format, schedule window, or show notes")
+                    )
+                )
+            ),
+            "dailyCurators" to Schema.array(
+                items = Schema.obj(
+                    properties = mapOf(
+                        "name" to Schema.string(description = "Curator, DJ, or playlist editor name"),
+                        "platform" to Schema.string(description = "Spotify, Apple Music, YouTube, Instagram, Facebook, or TikTok"),
+                        "scheduleSlot" to Schema.string(description = "Daily/weekly pitch schedule window e.g. Mon-Fri 10:00 or Weekly Friday"),
+                        "emailOrHandle" to Schema.string(description = "Verified email or social handle from the brief"),
+                        "source" to Schema.string(description = "Playlist, radio show, or community group source"),
+                        "notes" to Schema.string(description = "Genre focus and submission requirements")
+                    )
+                )
+            ),
+            "verifiedEmails" to Schema.array(
+                items = Schema.obj(
+                    properties = mapOf(
+                        "email" to Schema.string(description = "Exact email address present in the research text"),
+                        "ownerName" to Schema.string(description = "Person or desk owning this email"),
+                        "organization" to Schema.string(description = "Station, playlist, PRO, or brand"),
+                        "role" to Schema.string(description = "Music Compiler, Daily Curator, Brand Buyer, or PRO Desk")
+                    )
+                )
+            ),
+            "brandLeads" to Schema.array(
+                items = Schema.obj(
+                    properties = mapOf(
+                        "brand" to Schema.string(description = "Brand or agency name"),
+                        "contactInfo" to Schema.string(description = "Verified email, contact person, or procurement portal"),
+                        "description" to Schema.string(description = "Brief or licensing scope"),
+                        "actionNote" to Schema.string(description = "Recommended next step")
+                    )
+                )
+            ),
+            "followUpTasks" to Schema.array(
+                items = Schema.obj(
+                    properties = mapOf(
+                        "title" to Schema.string(description = "Concrete outreach or email task title"),
+                        "organization" to Schema.string(description = "Target station, curator, PRO, or brand"),
+                        "notes" to Schema.string(description = "Exact email/submission action details")
+                    )
+                )
+            )
+        )
+    )
+
     private val primaryQueryModel by lazy { buildStructuredModel("gemini-4-hydrogen", ThinkingLevel.LOW, querySchema) }
     private val fallbackQueryModel by lazy { buildStructuredModel("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL, querySchema) }
 
@@ -166,6 +270,9 @@ class LukuluAiService {
 
     private val primaryDecisionModel by lazy { buildStructuredModel("gemini-4-hydrogen", ThinkingLevel.LOW, decisionSchema, maxTokens = 8192) }
     private val fallbackDecisionModel by lazy { buildStructuredModel("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL, decisionSchema, maxTokens = 8192) }
+
+    private val primaryExtractModel by lazy { buildStructuredModel("gemini-4-hydrogen", ThinkingLevel.LOW, databaseSyncSchema, maxTokens = 8192) }
+    private val fallbackExtractModel by lazy { buildStructuredModel("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL, databaseSyncSchema, maxTokens = 8192) }
 
     private val primaryResearchModel by lazy { buildResearchModel("gemini-4-hydrogen", ThinkingLevel.LOW) }
     private val fallbackResearchModel by lazy { buildResearchModel("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL) }
@@ -200,9 +307,7 @@ class LukuluAiService {
             Include a clear call to action for playlist spin consideration and Symphonic DSP metadata readiness. Output body text only.
         """.trimIndent()
         return runWithFallback(primaryTextModel, fallbackTextModel) { model ->
-            val buf = StringBuilder()
-            model.generateContentStream(prompt).collect { chunk -> buf.append(chunk.text.orEmpty()) }
-            buf.toString().trim()
+            collectTextStreamOrUnary(model, prompt).trim()
         }
     }
 
@@ -219,9 +324,7 @@ class LukuluAiService {
             Include 1 strong hook, 1 CTA, and 4 relevant hashtags (#AfroTech #AfroHouse #LukuluRecordings). Plain text only.
         """.trimIndent()
         return runWithFallback(primaryTextModel, fallbackTextModel) { model ->
-            val buf = StringBuilder()
-            model.generateContentStream(prompt).collect { chunk -> buf.append(chunk.text.orEmpty()) }
-            buf.toString().trim()
+            collectTextStreamOrUnary(model, prompt).trim()
         }
     }
 
@@ -234,25 +337,85 @@ class LukuluAiService {
             $statsSummary
         """.trimIndent()
         return runWithFallback(primaryTextModel, fallbackTextModel) { model ->
-            val buf = StringBuilder()
-            model.generateContentStream(prompt).collect { chunk -> buf.append(chunk.text.orEmpty()) }
-            buf.toString().trim()
+            collectTextStreamOrUnary(model, prompt).trim()
         }
+    }
+
+    fun readableAiErrorMessage(e: Throwable): String {
+        val cause = generateSequence(e) { it.cause }.drop(1).firstOrNull()
+        val rawMsg = e.localizedMessage ?: e.message ?: "AI request failed."
+        if (e is UnknownException && cause != null) {
+            val causeDetail = cause.localizedMessage ?: cause.message ?: cause.javaClass.simpleName
+            return "$causeDetail (${cause.javaClass.simpleName})"
+        }
+        return if (cause != null && rawMsg == "Something unexpected happened.") {
+            "${cause.javaClass.simpleName}: ${cause.localizedMessage ?: cause.message}"
+        } else {
+            rawMsg
+        }
+    }
+
+    private fun isNonTransientClientFailure(e: Throwable): Boolean {
+        val combined = generateSequence(e) { it.cause }
+            .mapNotNull { it.message }
+            .joinToString(" ")
+            .lowercase()
+        return "app check" in combined || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(combined)
     }
 
     private fun isTransientAiFailure(e: Exception): Boolean {
         if (e is RequestTimeoutException || e is QuotaExceededException) {
             return true
         }
+        if (isNonTransientClientFailure(e)) {
+            return false
+        }
         if (e is ServerException) {
             val message = e.message.orEmpty().lowercase()
-            if ("app check" in message || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message)) {
-                return false
-            }
             return TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message) ||
                 TRANSIENT_SERVER_ERROR_PHRASES.any { phrase -> phrase in message }
         }
+        if (e is UnknownException) {
+            val cause = e.cause
+            Log.w(TAG, "UnknownException cause=${cause?.javaClass?.name}: ${cause?.message}", e)
+            return cause is IOException ||
+                cause?.javaClass?.name?.contains("ktor", ignoreCase = true) == true ||
+                cause?.javaClass?.name?.contains("serial", ignoreCase = true) == true ||
+                cause?.message?.contains("stream", ignoreCase = true) == true ||
+                cause == null
+        }
         return false
+    }
+
+    private suspend fun collectTextStreamOrUnary(model: GenerativeModel, prompt: String): String {
+        return try {
+            val buf = StringBuilder()
+            model.generateContentStream(prompt).collect { chunk ->
+                buf.append(chunk.text.orEmpty())
+            }
+            buf.toString()
+        } catch (e: UnknownException) {
+            if (isNonTransientClientFailure(e)) throw e
+            Log.w(TAG, "Streaming failed with UnknownException; retrying unary generateContent", e)
+            model.generateContent(prompt).text.orEmpty()
+        }
+    }
+
+    private suspend fun collectContentStreamOrUnary(
+        model: GenerativeModel,
+        promptContent: com.google.firebase.ai.type.Content
+    ): String {
+        return try {
+            val buf = StringBuilder()
+            model.generateContentStream(promptContent).collect { chunk ->
+                buf.append(chunk.text.orEmpty())
+            }
+            buf.toString()
+        } catch (e: UnknownException) {
+            if (isNonTransientClientFailure(e)) throw e
+            Log.w(TAG, "Multimodal streaming failed with UnknownException; retrying unary generateContent", e)
+            model.generateContent(promptContent).text.orEmpty()
+        }
     }
 
     private suspend fun <T> runWithFallback(
@@ -292,11 +455,7 @@ class LukuluAiService {
         }
 
         val jsonText = runWithFallback(primaryQueryModel, fallbackQueryModel) { model ->
-            val buf = StringBuilder()
-            model.generateContentStream(promptContent).collect { chunk ->
-                buf.append(chunk.text.orEmpty())
-            }
-            buf.toString()
+            collectContentStreamOrUnary(model, promptContent)
         }
         if (jsonText.isBlank()) error("Empty response while analyzing query")
 
@@ -334,11 +493,7 @@ class LukuluAiService {
         """.trimIndent()
 
         val jsonText = runWithFallback(primaryRerankModel, fallbackRerankModel) { model ->
-            val buf = StringBuilder()
-            model.generateContentStream(prompt).collect { chunk ->
-                buf.append(chunk.text.orEmpty())
-            }
-            buf.toString()
+            collectTextStreamOrUnary(model, prompt)
         }
         if (jsonText.isBlank()) error("Empty response while ranking matches")
 
@@ -373,14 +528,17 @@ class LukuluAiService {
         )
 
         val prompt = """
-            Conduct autonomous, thorough web research for Lukulu Recordings (South Africa) on:
+            Conduct autonomous, thorough web research for Lukulu Recordings / Phushi Plan Music (South Africa) on:
             Category: $category
             Research Brief: $topic
 
             Structure the output cleanly with:
             1. Executive Summary (3 crisp takeaways)
-            2. Verified Facts, Rules, or Contact Leads (bulleted with specifics)
-            3. Actionable Next Steps for Lukulu HQ (concrete items DJ Nastor can execute this week)
+            2. Radio Station Music Compilers, Shows & Submission Mail (explicitly list station name, compiler/producer or music desk, submission schedule/days, and verified submission email addresses or portal URLs)
+            3. Daily Playlist Curators, DJs & Pitch Schedules (name, platform, daily/weekly curation cadence, genres, and verified contact email or social handle)
+            4. Verified Facts, Rules, or Brand Leads (bulleted with specifics)
+            5. Actionable Next Steps & Mail Drafts for Lukulu HQ (concrete items DJ Nastor can execute this week)
+            Never invent or guess email addresses; only include emails verified in official live web sources.
         """.trimIndent()
 
         val finalBuffer = StringBuilder()
@@ -471,11 +629,7 @@ class LukuluAiService {
         """.trimIndent()
 
         val jsonText = runWithFallback(primaryDecisionModel, fallbackDecisionModel) { model ->
-            val buf = StringBuilder()
-            model.generateContentStream(prompt).collect { chunk ->
-                buf.append(chunk.text.orEmpty())
-            }
-            buf.toString()
+            collectTextStreamOrUnary(model, prompt)
         }
         if (jsonText.isBlank()) error("Decision engine returned an empty response.")
 
@@ -498,5 +652,144 @@ class LukuluAiService {
                 }
             }
         }
+    }
+
+    suspend fun extractDatabaseRecordsFromResearch(
+        topic: String,
+        category: String,
+        reportMarkdown: String,
+        trackTitles: List<String>
+    ): ResearchDatabaseExtractionResult {
+        val tracksBlock = trackTitles.take(15).joinToString(", ").ifBlank { "Aba'Belive, LOST in a dream, Amalangabi, Find A Way, Trooth" }
+        val prompt = """
+            Extract structured CRM, Radio Compiler, Daily Curator Schedule, Verified Email, Brand Lead, and Follow-Up Mail Task records from the research report below for Lukulu Recordings / Phushi Plan Music.
+            STRICT GROUNDING RULES:
+            - Only extract email addresses that explicitly appear in the research report text. Leave `email` empty ("") if no verified email appears in the text—never fabricate or guess emails.
+            - Suggest a matching track from Lukulu's catalog [$tracksBlock] for each radio compiler.
+            - Limit followUpTasks to the top 4 highest-impact outreach or registration tasks.
+
+            Topic: $topic
+            Category: $category
+
+            RESEARCH REPORT:
+            ${reportMarkdown.take(10000)}
+        """.trimIndent()
+
+        val jsonText = runWithFallback(primaryExtractModel, fallbackExtractModel) { model ->
+            collectTextStreamOrUnary(model, prompt)
+        }
+        if (jsonText.isBlank()) return ResearchDatabaseExtractionResult()
+
+        val obj = JSONObject(jsonText)
+
+        val compilersArr = obj.optJSONArray("radioCompilers")
+        val compilers = buildList {
+            if (compilersArr != null) {
+                for (i in 0 until compilersArr.length()) {
+                    val item = compilersArr.optJSONObject(i) ?: continue
+                    val station = item.optString("station").trim()
+                    if (station.isNotBlank()) {
+                        add(
+                            RadioCompilerLead(
+                                station = station,
+                                compilerOrShow = item.optString("compilerOrShow").trim(),
+                                email = item.optString("email").trim(),
+                                trackSuggestion = item.optString("trackSuggestion").trim(),
+                                followUpNotes = item.optString("followUpNotes").trim()
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        val curatorsArr = obj.optJSONArray("dailyCurators")
+        val curators = buildList {
+            if (curatorsArr != null) {
+                for (i in 0 until curatorsArr.length()) {
+                    val item = curatorsArr.optJSONObject(i) ?: continue
+                    val name = item.optString("name").trim()
+                    if (name.isNotBlank()) {
+                        add(
+                            DailyCuratorLead(
+                                name = name,
+                                platform = item.optString("platform").trim().ifBlank { "Playlist" },
+                                scheduleSlot = item.optString("scheduleSlot").trim(),
+                                emailOrHandle = item.optString("emailOrHandle").trim(),
+                                source = item.optString("source").trim(),
+                                notes = item.optString("notes").trim()
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        val emailsArr = obj.optJSONArray("verifiedEmails")
+        val emails = buildList {
+            if (emailsArr != null) {
+                for (i in 0 until emailsArr.length()) {
+                    val item = emailsArr.optJSONObject(i) ?: continue
+                    val addr = item.optString("email").trim()
+                    if (addr.contains("@")) {
+                        add(
+                            VerifiedEmailLead(
+                                email = addr,
+                                ownerName = item.optString("ownerName").trim(),
+                                organization = item.optString("organization").trim(),
+                                role = item.optString("role").trim()
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        val brandsArr = obj.optJSONArray("brandLeads")
+        val brands = buildList {
+            if (brandsArr != null) {
+                for (i in 0 until brandsArr.length()) {
+                    val item = brandsArr.optJSONObject(i) ?: continue
+                    val brand = item.optString("brand").trim()
+                    if (brand.isNotBlank()) {
+                        add(
+                            ResearchBrandLead(
+                                brand = brand,
+                                contactInfo = item.optString("contactInfo").trim(),
+                                description = item.optString("description").trim(),
+                                actionNote = item.optString("actionNote").trim()
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        val tasksArr = obj.optJSONArray("followUpTasks")
+        val tasks = buildList {
+            if (tasksArr != null) {
+                for (i in 0 until tasksArr.length()) {
+                    val item = tasksArr.optJSONObject(i) ?: continue
+                    val title = item.optString("title").trim()
+                    if (title.isNotBlank()) {
+                        add(
+                            ResearchActionTask(
+                                title = title,
+                                organization = item.optString("organization").trim(),
+                                notes = item.optString("notes").trim()
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        return ResearchDatabaseExtractionResult(
+            radioCompilers = compilers,
+            dailyCurators = curators,
+            verifiedEmails = emails,
+            brandLeads = brands,
+            followUpTasks = tasks
+        )
     }
 }

@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddTask
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.OpenInNew
@@ -45,6 +46,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.cloud.ResearchSyncSummary
 import com.example.data.ResearchCitation
 import com.example.data.ResearchPreset
 import com.example.data.ResearchReportEntity
@@ -71,13 +73,18 @@ fun DeepResearchTab(
     promptText: String,
     researchState: ResearchUiState,
     savedReports: List<ResearchReportEntity>,
+    syncSummaries: Map<String, ResearchSyncSummary>,
+    isSyncingDb: Boolean,
     parseCitations: (String) -> List<ResearchCitation>,
     onSelectPreset: (ResearchPreset) -> Unit,
     onPromptChange: (String) -> Unit,
     onStartResearch: () -> Unit,
     onOpenSavedReport: (ResearchReportEntity) -> Unit,
     onDeleteSavedReport: (String) -> Unit,
-    onCreateTaskFromReport: (ResearchReportEntity) -> Unit
+    onCreateTaskFromReport: (ResearchReportEntity) -> Unit,
+    onSyncReportToDb: (ResearchReportEntity) -> Unit,
+    onOpenRadioPlug: () -> Unit,
+    onOpenInvites: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -226,6 +233,128 @@ fun DeepResearchTab(
             is ResearchUiState.Success -> {
                 val report = researchState.report
                 val citations = parseCitations(report.citationsJson)
+                val syncSummary = syncSummaries[report.id]
+
+                LukuluGlassCard(borderColor = NeonLime.copy(alpha = 0.55f)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CloudDone,
+                                contentDescription = "Firestore Research Sync",
+                                tint = NeonLime,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = "FIRESTORE & DB AUTO-SYNC",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = NeonLime
+                            )
+                        }
+                        if (syncSummary != null) {
+                            StatusPill(
+                                text = "${syncSummary.firestoreSyncedCount} CLOUD SYNCED",
+                                accentColor = NeonLime,
+                                backgroundColor = NeonLime.copy(alpha = 0.14f)
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+                    if (isSyncingDb) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                color = NeonLime,
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp
+                            )
+                            Text(
+                                text = "Extracting radio station compilers, daily curator schedules & verified emails to Firestore...",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = InkPrimary
+                            )
+                        }
+                    } else if (syncSummary != null) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            StatusPill(text = "${syncSummary.compilersUpserted} Compilers")
+                            StatusPill(
+                                text = "${syncSummary.curatorsScheduled} Curators",
+                                accentColor = LabelGold,
+                                backgroundColor = LabelGold.copy(alpha = 0.14f)
+                            )
+                            StatusPill(text = "${syncSummary.verifiedEmailsCount} Verified Mail")
+                            if (syncSummary.tasksQueued > 0) {
+                                StatusPill(text = "${syncSummary.tasksQueued} Tasks")
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = syncSummary.headline,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = InkMuted
+                        )
+                    } else {
+                        Text(
+                            text = "Extract radio compilers, daily curator schedules, and verified email addresses from this brief straight into Room & Cloud Firestore.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = InkMuted
+                        )
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = onOpenRadioPlug,
+                            border = BorderStroke(1.dp, BorderStrong),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = InkPrimary),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("research_jump_radio_plug")
+                        ) {
+                            Text("Radio Plug →", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        OutlinedButton(
+                            onClick = onOpenInvites,
+                            border = BorderStroke(1.dp, BorderStrong),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = InkPrimary),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("research_jump_invites")
+                        ) {
+                            Text("Curators CRM →", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        Button(
+                            onClick = { onSyncReportToDb(report) },
+                            enabled = !isSyncingDb,
+                            colors = ButtonDefaults.buttonColors(containerColor = NeonLime, contentColor = Color.Black),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("research_resync_firestore")
+                        ) {
+                            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.size(4.dp))
+                            Text(if (syncSummary == null) "Sync DB" else "Re-Sync", maxLines = 1)
+                        }
+                    }
+                }
+
                 LukuluGlassCard(borderColor = NeonLime.copy(alpha = 0.45f)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),

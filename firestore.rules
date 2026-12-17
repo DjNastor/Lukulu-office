@@ -85,6 +85,16 @@ service cloud.firestore {
              (!('notes' in data) || (data.notes is string && data.notes.size() <= 500));
     }
 
+    function isValidInvite(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+             data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 80 &&
+             (!('dateInvited' in data) || (data.dateInvited is string && data.dateInvited.size() <= 32)) &&
+             (!('source' in data) || (data.source is string && data.source.size() <= 200)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+             data.status in ['Invited', 'Followed Up', 'Accepted', 'Declined'];
+    }
+
     match /users/{userId}/workspaces/{workspaceId} {
       allow list: if isOwner(userId);
       allow get, delete: if isOwner(userId) && isValidId(workspaceId);
@@ -158,6 +168,21 @@ service cloud.firestore {
                        validUpdateTimestamps(incoming()) &&
                        isValidTrack(incoming(), userId) &&
                        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'artist', 'isrc', 'upc', 'genre', 'releaseDate', 'stage', 'notes', 'updatedAt']);
+    }
+
+    match /users/{userId}/invites/{inviteId} {
+      allow list: if isOwner(userId);
+      allow get, delete: if isOwner(userId) && isValidId(inviteId);
+      allow create: if isOwner(userId) && isValidId(inviteId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'platform', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'platform', 'dateInvited', 'source', 'notes', 'status', 'createdAt', 'updatedAt']) &&
+                       validCreateTimestamps(incoming()) &&
+                       isValidInvite(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(inviteId) &&
+                       incoming().userId == existing().userId &&
+                       validUpdateTimestamps(incoming()) &&
+                       isValidInvite(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'platform', 'dateInvited', 'source', 'notes', 'status', 'updatedAt']);
     }
   }
 }

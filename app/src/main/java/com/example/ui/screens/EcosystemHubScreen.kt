@@ -20,12 +20,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SwitchAccount
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -90,6 +93,9 @@ fun EcosystemHubScreen(
     onImportBackupClick: () -> Unit,
     onVerifyAllConnections: () -> Unit,
     onVerifySingleConnection: (IntegrationConnectionEntity) -> Unit,
+    onTogglePortalSessionVerified: (IntegrationConnectionEntity) -> Unit,
+    onSetPortalLoginEmail: (String) -> Unit,
+    onSwitchGoogleAccount: () -> Unit,
     onSyncGitHub: () -> Unit,
     onSignOut: () -> Unit
 ) {
@@ -137,11 +143,18 @@ fun EcosystemHubScreen(
                         ) {
                             Icon(Icons.Default.CloudDone, contentDescription = null, tint = NeonLime, modifier = Modifier.size(24.dp))
                             Column {
-                                Text("GOOGLE WORKSPACE & CLOUD SYNC", style = MaterialTheme.typography.titleMedium, color = InkPrimary)
+                                Text("GOOGLE WORKSPACE & PORTAL LOGINS", style = MaterialTheme.typography.titleMedium, color = InkPrimary)
                                 Text(
-                                    text = userEmail.ifBlank { "Signed in" },
+                                    text = "Firebase: ${userEmail.ifBlank { "Signed in" }}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = NeonLime,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "Portal Target: ${profile.portalLoginEmail}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = LabelGold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -167,6 +180,82 @@ fun EcosystemHubScreen(
                         CloudSyncStatus.Connecting -> "Connecting to Cloud Firestore..."
                     }
                     Text(statusText, style = MaterialTheme.typography.bodySmall, color = InkMuted)
+
+                    Spacer(Modifier.height(10.dp))
+                    Text("SELECT LINKED PORTAL ACCOUNT", style = MaterialTheme.typography.labelSmall, color = LabelGold)
+                    Spacer(Modifier.height(6.dp))
+                    LabelReferenceData.linkedPortalAccounts.chunked(2).forEach { pair ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            pair.forEach { emailOption ->
+                                val selected = profile.portalLoginEmail.equals(emailOption, ignoreCase = true)
+                                OutlinedButton(
+                                    onClick = { onSetPortalLoginEmail(emailOption) },
+                                    border = BorderStroke(1.dp, if (selected) NeonLime else BorderLine),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        containerColor = if (selected) NeonLime.copy(alpha = 0.14f) else CardSurfaceHigh,
+                                        contentColor = if (selected) NeonLime else InkPrimary
+                                    ),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                ) {
+                                    Text(
+                                        text = emailOption,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = onSwitchGoogleAccount,
+                            colors = ButtonDefaults.buttonColors(containerColor = NeonLime, contentColor = Color.Black),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("hub_switch_google_account_button")
+                        ) {
+                            Icon(Icons.Default.SwitchAccount, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.size(4.dp))
+                            Text("Switch Google Login", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = { ConnectionIntentHelper.openUrl(context, ActiveUrls.GOOGLE_SIGNIN_PUSHPLAY) },
+                            border = BorderStroke(1.dp, BorderStrong),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = InkPrimary),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("hub_pushplay_chooser_button")
+                        ) {
+                            Text("PushPlay ↗", style = MaterialTheme.typography.labelSmall)
+                        }
+                        OutlinedButton(
+                            onClick = { ConnectionIntentHelper.openUrl(context, ActiveUrls.GOOGLE_SIGNIN_PHUSHIPLAN) },
+                            border = BorderStroke(1.dp, BorderStrong),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = LabelGold),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("hub_phushiplan_chooser_button")
+                        ) {
+                            Text("PhushiPlan ↗", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
                 }
             }
 
@@ -320,7 +409,14 @@ fun EcosystemHubScreen(
                         Surface(
                             color = CardSurfaceHigh,
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, if (isLive) SuccessGreen.copy(alpha = 0.35f) else BorderLine),
+                            border = BorderStroke(
+                                1.dp,
+                                when {
+                                    conn.sessionVerified -> SuccessGreen.copy(alpha = 0.45f)
+                                    isLive -> NeonLime.copy(alpha = 0.35f)
+                                    else -> BorderLine
+                                }
+                            ),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 8.dp)
@@ -333,7 +429,7 @@ fun EcosystemHubScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(conn.name, style = MaterialTheme.typography.titleMedium, color = InkPrimary)
-                                        Text(conn.category, style = MaterialTheme.typography.labelSmall, color = NeonLime)
+                                        Text("${conn.category} • Account: ${conn.accountHint}", style = MaterialTheme.typography.labelSmall, color = NeonLime)
                                     }
                                     StatusPill(
                                         text = if (isLive && conn.latencyMs > 0) "LIVE · ${conn.latencyMs}ms" else conn.status,
@@ -350,9 +446,35 @@ fun EcosystemHubScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
+                                    OutlinedButton(
+                                        onClick = { onTogglePortalSessionVerified(conn) },
+                                        border = BorderStroke(1.dp, if (conn.sessionVerified) SuccessGreen else BorderStrong),
+                                        colors = ButtonDefaults.outlinedButtonColors(
+                                            containerColor = if (conn.sessionVerified) SuccessGreen.copy(alpha = 0.14f) else Color.Transparent,
+                                            contentColor = if (conn.sessionVerified) SuccessGreen else InkPrimary
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(48.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = if (conn.sessionVerified) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                                            contentDescription = if (conn.sessionVerified) "Logged in" else "Confirm login",
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(Modifier.size(4.dp))
+                                        Text(
+                                            text = if (conn.sessionVerified) "Logged In ✓" else "Confirm Login",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            maxLines = 1
+                                        )
+                                    }
                                     Button(
                                         onClick = {
                                             when (conn.actionType) {
+                                                "GOOGLE_PUSHPLAY" -> ConnectionIntentHelper.openUrl(context, ActiveUrls.GOOGLE_SIGNIN_PUSHPLAY)
+                                                "GOOGLE_PHUSHIPLAN" -> ConnectionIntentHelper.openUrl(context, ActiveUrls.GOOGLE_SIGNIN_PHUSHIPLAN)
                                                 "EMAIL" -> ConnectionIntentHelper.openEmail(
                                                     context = context,
                                                     to = conn.targetHandle,
@@ -365,6 +487,12 @@ fun EcosystemHubScreen(
                                                     description = "Track review sprint across SAMRO, CAPASSO, SAMPRA",
                                                     isoDate = LocalDate.now().toString()
                                                 )
+                                                "CONTACTS" -> ConnectionIntentHelper.saveContact(
+                                                    context = context,
+                                                    name = "Push Play / Lukulu HQ",
+                                                    role = "Label Portal Hub",
+                                                    email = conn.accountHint
+                                                )
                                                 "GITHUB_SYNC" -> onSyncGitHub()
                                                 else -> ConnectionIntentHelper.openUrl(context, conn.endpointUrl)
                                             }
@@ -376,6 +504,7 @@ fun EcosystemHubScreen(
                                         val actionLabel = when (conn.actionType) {
                                             "EMAIL" -> "Compose ↗"
                                             "CALENDAR" -> "Add Event ↗"
+                                            "CONTACTS" -> "Save Contact ↗"
                                             "GITHUB_SYNC" -> "Sync API ↻"
                                             else -> "Open ↗"
                                         }

@@ -185,11 +185,42 @@ fun signOutGoogle(
     }
 }
 
+fun switchGoogleAccount(
+    context: Context,
+    credentialManager: CredentialManager,
+    scope: CoroutineScope,
+    onAuthSuccess: () -> Unit = {},
+    onAuthError: (String) -> Unit = {},
+    onAuthCancelled: () -> Unit = {}
+) {
+    scope.launch {
+        withContext(NonCancellable) {
+            try {
+                credentialManager.clearCredentialState(ClearCredentialStateRequest())
+            } catch (e: Exception) {
+                Log.w(AUTH_TAG, "Failed to clear credential state during switch: ${e.message}")
+            } finally {
+                Firebase.auth.signOut()
+            }
+        }
+        onGoogleSignInClicked(
+            context = context,
+            credentialManager = credentialManager,
+            onAuthSuccess = onAuthSuccess,
+            onAuthError = onAuthError,
+            scope = scope,
+            onAuthCancelled = onAuthCancelled
+        )
+    }
+}
+
 @Composable
 fun GoogleSignInButton(
     onAuthSuccess: () -> Unit,
     onAuthError: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    buttonText: String = "Sign in with Google",
+    clearExistingSessionFirst: Boolean = false
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -199,20 +230,37 @@ fun GoogleSignInButton(
     Button(
         onClick = {
             isLoading = true
-            onGoogleSignInClicked(
-                context = context,
-                credentialManager = credentialManager,
-                onAuthSuccess = {
-                    isLoading = false
-                    onAuthSuccess()
-                },
-                onAuthError = { msg ->
-                    isLoading = false
-                    onAuthError(msg)
-                },
-                scope = scope,
-                onAuthCancelled = { isLoading = false }
-            )
+            if (clearExistingSessionFirst) {
+                switchGoogleAccount(
+                    context = context,
+                    credentialManager = credentialManager,
+                    scope = scope,
+                    onAuthSuccess = {
+                        isLoading = false
+                        onAuthSuccess()
+                    },
+                    onAuthError = { msg ->
+                        isLoading = false
+                        onAuthError(msg)
+                    },
+                    onAuthCancelled = { isLoading = false }
+                )
+            } else {
+                onGoogleSignInClicked(
+                    context = context,
+                    credentialManager = credentialManager,
+                    onAuthSuccess = {
+                        isLoading = false
+                        onAuthSuccess()
+                    },
+                    onAuthError = { msg ->
+                        isLoading = false
+                        onAuthError(msg)
+                    },
+                    scope = scope,
+                    onAuthCancelled = { isLoading = false }
+                )
+            }
         },
         enabled = !isLoading,
         colors = ButtonDefaults.buttonColors(
@@ -244,7 +292,7 @@ fun GoogleSignInButton(
                 )
                 Spacer(Modifier.size(8.dp))
                 Text(
-                    text = "Sign in with Google",
+                    text = buttonText,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                 )
             }

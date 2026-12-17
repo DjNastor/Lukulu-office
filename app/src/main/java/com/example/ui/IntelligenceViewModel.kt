@@ -12,6 +12,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.ai.DecisionInputItem
 import com.example.ai.LukuluAiService
+import com.example.cloud.FirestoreSyncRepository
+import com.example.cloud.ResearchFirestoreSyncModule
+import com.example.cloud.ResearchSyncSummary
 import com.example.data.DecisionAuditEntity
 import com.example.data.DecisionBatchType
 import com.example.data.IntelligenceMode
@@ -78,10 +81,12 @@ sealed interface DecideUiState {
 
 class IntelligenceViewModel(
     private val repository: LukuluRepository,
+    private val cloudRepository: FirestoreSyncRepository,
     private val aiService: LukuluAiService
 ) : ViewModel() {
 
     private val json = Json { ignoreUnknownKeys = true }
+    private val researchSyncModule = ResearchFirestoreSyncModule(aiService, repository, cloudRepository)
 
     private val _sheetOpen = MutableStateFlow(false)
     val sheetOpen: StateFlow<Boolean> = _sheetOpen.asStateFlow()
@@ -105,10 +110,14 @@ class IntelligenceViewModel(
     val matchState: StateFlow<MatchUiState> = _matchState.asStateFlow()
 
     // Deep Research State
-    val researchCategory = MutableStateFlow(ResearchPreset.PRO_RULES.category)
-    val researchPrompt = MutableStateFlow(ResearchPreset.PRO_RULES.prompt)
+    val researchCategory = MutableStateFlow(ResearchPreset.CURATORS_RADIO.category)
+    val researchPrompt = MutableStateFlow(ResearchPreset.CURATORS_RADIO.prompt)
     private val _researchState = MutableStateFlow<ResearchUiState>(ResearchUiState.Idle)
     val researchState: StateFlow<ResearchUiState> = _researchState.asStateFlow()
+    private val _researchSyncSummaries = MutableStateFlow<Map<String, ResearchSyncSummary>>(emptyMap())
+    val researchSyncSummaries: StateFlow<Map<String, ResearchSyncSummary>> = _researchSyncSummaries.asStateFlow()
+    private val _isSyncingResearchDb = MutableStateFlow(false)
+    val isSyncingResearchDb: StateFlow<Boolean> = _isSyncingResearchDb.asStateFlow()
     private var researchJob: Job? = null
 
     val savedReports: StateFlow<List<ResearchReportEntity>> = repository.researchReports
@@ -140,6 +149,11 @@ class IntelligenceViewModel(
             routeContext.contains("Invite", ignoreCase = true) -> {
                 _activeMode.value = IntelligenceMode.DECIDE
                 selectedBatch.value = DecisionBatchType.INVITE_CRM
+            }
+            routeContext.contains("Radio", ignoreCase = true) -> {
+                _activeMode.value = IntelligenceMode.RESEARCH
+                researchCategory.value = ResearchPreset.CURATORS_RADIO.category
+                researchPrompt.value = ResearchPreset.CURATORS_RADIO.prompt
             }
             routeContext.contains("Royalties", ignoreCase = true) -> {
                 _activeMode.value = IntelligenceMode.RESEARCH
@@ -251,8 +265,8 @@ class IntelligenceViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Smart match failed", e)
-                _matchState.value = MatchUiState.Error(e.localizedMessage ?: "Smart match failed.")
+                Log.e(TAG, "Smart match failed: ${aiService.readableAiErrorMessage(e)}", e)
+                _matchState.value = MatchUiState.Error(aiService.readableAiErrorMessage(e))
             }
         }
     }
@@ -297,6 +311,15 @@ class IntelligenceViewModel(
                             createdAtEpochMs = System.currentTimeMillis()
                         )
                         repository.saveResearchReport(entity)
+                        _researchState.value = ResearchUiState.Running(
+                            topic = topic,
+                            category = category,
+                            stage = "Extracting radio compilers, curator schedules & verified emails -> Firestore...",
+                            partialMarkdown = evt.partialMarkdown,
+                            citations = evt.citations,
+                            searchQueries = evt.searchQueries
+                        )
+                        syncReportInternal(entity)
                         _researchState.value = ResearchUiState.Success(entity)
                     }
                 }
@@ -306,9 +329,31 @@ class IntelligenceViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Deep research failed", e)
-                _researchState.value = ResearchUiState.Error(e.localizedMessage ?: "Deep research failed.")
+                Log.e(TAG, "Deep research failed: ${aiService.readableAiErrorMessage(e)}", e)
+                _researchState.value = ResearchUiState.Error(aiService.readableAiErrorMessage(e))
             }
+        }
+    }
+
+    fun syncReportToDatabase(report: ResearchReportEntity) {
+        viewModelScope.launch {
+            syncReportInternal(report)
+        }
+    }
+
+    private suspend fun syncReportInternal(report: ResearchReportEntity) {
+        _isSyncingResearchDb.value = true
+        try {
+            val summary = researchSyncModule.extractAndSync(report)
+            _researchSyncSummaries.value = _researchSyncSummaries.value + (report.id to summary)
+            _statusMessages.emit(summary.headline)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Research Firestore auto-sync failed: ${aiService.readableAiErrorMessage(e)}", e)
+            _statusMessages.emit("Saved report; DB sync note: ${aiService.readableAiErrorMessage(e)}")
+        } finally {
+            _isSyncingResearchDb.value = false
         }
     }
 
@@ -378,8 +423,8 @@ class IntelligenceViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Decision batch failed", e)
-                _decideState.value = DecideUiState.Error(e.localizedMessage ?: "Decision audit failed.")
+                Log.e(TAG, "Decision batch failed: ${aiService.readableAiErrorMessage(e)}", e)
+                _decideState.value = DecideUiState.Error(aiService.readableAiErrorMessage(e))
             }
         }
     }
@@ -429,14 +474,13 @@ class IntelligenceViewModel(
         when (batchType) {
             DecisionBatchType.RELEASE_READINESS -> {
                 val tracks = repository.getTracksSnapshot()
-                // Prioritize tracks needing review or recent releases (max 14 per calibrated batch)
-                val sample = (tracks.filter { it.isrc.isBlank() || it.upc.isBlank() || it.splitsJson == "[]" }.take(8) +
-                    tracks.take(6)).distinctBy { it.id }.take(12)
+                val sample = (tracks.filter { it.isrc.isBlank() || it.upc.isBlank() || it.splitsJson == "[]" }.take(6) +
+                    tracks.take(4)).distinctBy { it.id }.take(10)
                 sample.map { t ->
                     DecisionInputItem(
                         id = t.id,
                         title = "${t.title} (${t.artist.ifBlank { "DJ Nastor" }})",
-                        summary = "Stage=${t.stage} | Genre=${t.genre.ifBlank { "MISSING" }} | Date=${t.releaseDate.ifBlank { "MISSING" }} | ISRC=${t.isrc.ifBlank { "MISSING" }} | UPC=${t.upc.ifBlank { "MISSING" }} | Splits=${t.splitsJson} | Regs=${t.registrationsJson}"
+                        summary = "Stage=${t.stage} | Genre=${t.genre.ifBlank { "MISSING" }} | Date=${t.releaseDate.ifBlank { "MISSING" }} | ISRC=${t.isrc.ifBlank { "MISSING" }} | UPC=${t.upc.ifBlank { "MISSING" }} | Splits=${t.splitsJson.take(180)} | Regs=${t.registrationsJson.take(180)}"
                     )
                 }
             }
@@ -476,11 +520,12 @@ class IntelligenceViewModel(
 
     class Factory(
         private val repository: LukuluRepository,
+        private val cloudRepository: FirestoreSyncRepository,
         private val aiService: LukuluAiService
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return IntelligenceViewModel(repository, aiService) as T
+            return IntelligenceViewModel(repository, cloudRepository, aiService) as T
         }
     }
 }

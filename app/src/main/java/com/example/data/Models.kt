@@ -99,9 +99,23 @@ object ActiveUrls {
     const val PARADISE_DIRECT = "https://www.paradise-worldwide.com"
     const val LAR_MAIN_WEB = "https://lar-main-self.vercel.app"
     const val LUKULU_WEB = "https://lukulu-recordings.vercel.app"
+    const val GOOGLE_PLAY_CONSOLE = "https://play.google.com/console"
+    const val YOUTUBE_STUDIO = "https://studio.youtube.com"
+    const val GOOGLE_ACCOUNTS = "https://accounts.google.com"
+    const val PUSH_PLAY_MUSIC = "https://play.google.com/store/apps"
+    const val GOOGLE_SIGNIN_PUSHPLAY = "https://accounts.google.com/AccountChooser?Email=googlepushplaymusic%40gmail.com"
+    const val GOOGLE_SIGNIN_PHUSHIPLAN = "https://accounts.google.com/AccountChooser?Email=phushiplan%40gmail.com"
 }
 
 object LabelReferenceData {
+    const val PRIMARY_PORTAL_EMAIL = "googlepushplaymusic@gmail.com"
+    const val PHUSHI_PLAN_EMAIL = "phushiplan@gmail.com"
+    val linkedPortalAccounts = listOf(
+        "googlepushplaymusic@gmail.com",
+        "phushiplan@gmail.com",
+        "lukulurecordings@gmail.com",
+        "nastor@expand.co.za"
+    )
     val organizations = listOf("SAMRO Work", "CAPASSO", "SAMPRA", "Sheer / Downtown")
 
     val todayChecklistLabels = listOf(
@@ -151,7 +165,8 @@ Thanks,
 Dj Nastor"""
 
     val contacts = listOf(
-        LabelContact("DJ Nastor (Nhlakanipho Dlamini)", "Founder / Producer / A&R", "phushiplan@gmail.com • +27 73 093 3554 • Durban / JHB", "Owner"),
+        LabelContact("DJ Nastor (Phushi Plan)", "Founder / Producer / A&R", "phushiplan@gmail.com • +27 73 093 3554 • Durban / JHB", "Owner"),
+        LabelContact("Push Play Music (Google Hub)", "Primary Google & Linked Portals Login", "googlepushplaymusic@gmail.com • Play / YouTube / Drive / OAuth Portals", "Google Login"),
         LabelContact("Lukulu Recordings Desk", "Label Operations & Master Hub", "lukulurecordings@gmail.com • 11 Martha's Vineyard, 75 Paul Smit St, Boksburg", "Label"),
         LabelContact("Warren (Expand)", "Brand Jingles Client", "warren@expand.co.za • nastor@expand.co.za • 10 - Expand folder", "Brand"),
         LabelContact("Sakhile (Content Connect)", "Aggregator / CRBT Royalties", "sakhile@contentca.co.za • R1000 payout threshold", "Royalties"),
@@ -250,9 +265,9 @@ enum class ResearchPreset(
         prompt = "Research current SAMRO, CAPASSO, and SAMPRA registration requirements, split sheet rules, and South African CRBT / telecom royalty payout timelines for independent record labels in 2026."
     ),
     CURATORS_RADIO(
-        title = "Curators, DJs & Radio",
+        title = "Compilers, Curators & Mail",
         category = "Curators & Radio",
-        prompt = "Identify active South African Afro House, AfroTech, and Gqom DJs, radio mix show submission channels (Metro FM, Gagasi FM, 5FM, Ukhozi FM), and independent editorial curators for Lukulu Recordings releases."
+        prompt = "Identify active South African & international Afro House, AfroTech, Amapiano, and Gqom radio station music compilers, show producers, daily playlist curators, and verified submission email addresses (mail) for Lukulu Recordings & Phushi Plan Music releases (including Metro FM, Gagasi FM, 5FM, Ukhozi FM, Kaya 959, YFM)."
     ),
     BRAND_SPONSORS(
         title = "Hollard, FNB & SPAR",

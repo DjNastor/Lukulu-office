@@ -225,6 +225,9 @@ interface RadioPitchDao {
     @Query("SELECT * FROM radio_pitches ORDER BY followUpDate ASC, track ASC")
     fun observeAll(): Flow<List<RadioPitchEntity>>
 
+    @Query("SELECT * FROM radio_pitches ORDER BY followUpDate ASC, track ASC")
+    suspend fun getAllSnapshot(): List<RadioPitchEntity>
+
     @Query("SELECT COUNT(*) FROM radio_pitches")
     suspend fun count(): Int
 
